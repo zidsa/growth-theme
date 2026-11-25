@@ -350,7 +350,6 @@ assets/js/
 │   ├── gallery.js             # Product image carousel (Embla)
 │   ├── lightbox.js            # Full-screen image viewer (PhotoSwipe)
 │   ├── quick-view.js          # Quick view modal with LRU cache
-│   ├── share.js               # Share buttons carry the selected variant
 │   └── sticky-bar.js          # Sticky add-to-cart bar on scroll
 │
 ├── features/                  # Self-initializing feature modules
@@ -593,14 +592,13 @@ Shows a sticky add-to-cart bar at the bottom when the main add-to-cart button sc
 - Uses IntersectionObserver to detect when the add-to-cart section leaves the viewport
 - Shows/hides the sticky bar with a slide-up animation
 
-### Share Buttons (`share.js`)
+### Share Buttons
 
-The product page share links and the copy link button share the variant the shopper selected:
-- The platform writes the selected variant to the address as `?pid=<variant id>`
-- When a share link is pressed or clicked, it is built from the product URL in `data-product-share` plus that `pid`
-- Only a `pid` shaped like a variant id is shared; other query parameters of the address (campaign and click ids) never are
-- `pid` is added only when the address is the link's own product page, with or without a language prefix, so a quick view of another product keeps that product's plain link
-- Without the bundle, the links keep their server-rendered URL and the copy button copies the product URL
+The product page share links and the copy link button share the variant the shopper selected. The platform's product script does the work, so the theme has no share module:
+- The share block carries `data-product-share` with the product URL, and the platform updates its links when they are pressed
+- The copy link button copies `window.productShareUrl(product URL)`, a global the platform's product script sets; without it, the button copies the product URL
+- With no selection, or on a quick view of another product, every button shares the plain product link
+- Do not add theme code that changes these links: the platform owns them
 
 ### Product Filters (`product-filter.js`)
 
@@ -700,7 +698,6 @@ These are exposed for platform integration and must be maintained:
 | `window.CartPage` | `cart/controller.js` | Cart page controller (`init`) |
 | `window.cartManager` | `cart/add-to-cart.js` | Cart manager (`refreshBadge`) |
 | `window.handleLoginAction` | `features/layout.js` | Login trigger with optional redirect |
-| `window.productShareUrl` | `product/share.js` | Product link with the selected variant, used by the copy link button |
 | `window.initQtyInputs` | `features/qty-input.js` | Re-init quantity inputs (used by cart refresh) |
 | `window.initPriceSliders` | `features/price-slider.js` | Re-init price sliders |
 | `window.updateQtyMax` | `features/qty-input.js` | Update max quantity for an input |
