@@ -34,7 +34,7 @@
       rel="stylesheet"
       media="print"
       onload="this.onload=null;this.media='all'"
-      href="https://fonts.googleapis.com/css2?family={{ settings.font_family | default('Roboto') }}:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family={{ settings.font_family | default('Roboto', true) }}:wght@300;400;500;700&display=swap"
     />
     {#
       Prettier ignore is needed here because the CSS contains Jinja template variables
@@ -44,22 +44,22 @@
     <style>
       :root {
         /* Font */
-        --font-family: {{ (settings.font_family | default('Roboto')).replace('+', ' ') }}, sans-serif;
+        --font-family: {{ (settings.font_family | default('Roboto', true)).replace('+', ' ') }}, sans-serif;
 
         /* ========== LIGHT MODE COLORS (Default) ========== */
-        --background: {{ settings.theme_background | default('#FFFFFF') }};
-        --foreground: {{ settings.theme_foreground | default('#0B0A09') }};
-        --primary: {{ settings.theme_primary | default('#0B0A09') }};
-        --primary-foreground: {{ settings.theme_primary_foreground | default('#FFFFFF') }};
-        --secondary: {{ settings.theme_secondary | default('#F6F5F4') }};
-        --muted: {{ settings.theme_muted | default('#545352') }};
-        --accent: {{ settings.theme_accent | default('#A89C90') }};
-        --border: {{ settings.theme_border | default('#B5B5B5') }};
-        --input: {{ settings.theme_input | default('#545352') }};
-        --ring: {{ settings.theme_ring | default('#0B0A09') }};
+        --background: {{ settings.theme_background | default('#FFFFFF', true) }};
+        --foreground: {{ settings.theme_foreground | default('#0B0A09', true) }};
+        --primary: {{ settings.theme_primary | default('#0B0A09', true) }};
+        --primary-foreground: {{ settings.theme_primary_foreground | default('#FFFFFF', true) }};
+        --secondary: {{ settings.theme_secondary | default('#F6F5F4', true) }};
+        --muted: {{ settings.theme_muted | default('#545352', true) }};
+        --accent: {{ settings.theme_accent | default('#A89C90', true) }};
+        --border: {{ settings.theme_border | default('#B5B5B5', true) }};
+        --input: {{ settings.theme_input | default('#545352', true) }};
+        --ring: {{ settings.theme_ring | default('#0B0A09', true) }};
 
         /* ========== RADIUS ========== */
-        --radius: {{ settings.theme_radius | default(4) }}px;
+        --radius: {{ settings.theme_radius | default(4) if settings.theme_radius is not none else 4 }}px;
         --cols-mobile: {{ card_columns_mobile }};
         --cols-desktop: {{ card_columns_desktop }};
       }
@@ -95,7 +95,7 @@
     {% include 'footer.jinja' %}
     {% include "vitrin:shared/region_settings_dialog.jinja" %}
     {# Global Notify Me Dialog - for product cards on any page #}
-    {% include 'components/products/notify-me-dialog.jinja' %}
+    <div data-nosnippet>{% include 'components/products/notify-me-dialog.jinja' %}</div>
     {# Global Quick View Modal - for product cards on any page #}
     {% include 'components/products/quick-view-modal.jinja' %}
     <script>
