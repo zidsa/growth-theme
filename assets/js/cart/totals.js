@@ -11,6 +11,16 @@ const ICONS = {
   loyalty: `<svg class="text-muted size-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.333l1.987 4.027 4.446.647-3.217 3.133.76 4.427L8 11.387l-3.976 2.18.76-4.427-3.217-3.133 4.446-.647L8 1.333z" /></svg>`
 };
 
+// Totals codes shown in the discount group; the coupon ones carry the applied coupon code.
+const DISCOUNT_CODES = ["discount", "products_discount", "coupon", "coupon_discount"];
+const COUPON_CODES = ["coupon", "coupon_discount"];
+
+/** Format a discount value with a single leading negative sign. */
+function formatDiscount(value) {
+  const str = String(value || "");
+  return str.startsWith("-") ? str : "-" + str;
+}
+
 /**
  * Update cart totals display
  * @param {Object} cart - Cart object from API
@@ -30,6 +40,7 @@ export function updateCartTotals(cart, config) {
 
   let totalsHtml = "";
   let totalRow = "";
+  let discountsRendered = false;
 
   for (let i = 0; i < cart.totals.length; i++) {
     const total = cart.totals[i];
@@ -54,12 +65,10 @@ export function updateCartTotals(cart, config) {
         '<span class="text-foreground text-sm shrink-0 text-end">' +
         total.value_string +
         "</span></div>";
-    } else if (total.code === "discount" || total.code === "coupon_discount" || total.code === "products_discount") {
-      // Helper to format discount value with single negative sign
-      const formatDiscount = (value) => {
-        const str = String(value || "");
-        return str.startsWith("-") ? str : "-" + str;
-      };
+    } else if (DISCOUNT_CODES.includes(total.code)) {
+      // Every discount total renders once, as one group, where the first one appears.
+      if (discountsRendered) continue;
+      discountsRendered = true;
 
       let discountHtml =
         '<div class="flex flex-col gap-2">' +
@@ -67,25 +76,30 @@ export function updateCartTotals(cart, config) {
         (translations.discount || "Discount") +
         "</span>";
 
-      if (couponCode) {
-        discountHtml +=
-          '<div class="flex items-center gap-1">' +
-          ICONS.coupon +
-          '<span class="text-muted text-sm flex-1">' +
-          couponCode +
-          "</span>" +
-          '<span class="text-success text-sm shrink-0 text-end">' +
-          formatDiscount(total.value_string) +
-          "</span></div>";
-      } else {
-        discountHtml +=
-          '<div class="flex items-center justify-between gap-2">' +
-          '<span class="text-muted text-sm">' +
-          total.title +
-          "</span>" +
-          '<span class="text-success text-sm shrink-0 text-end">' +
-          formatDiscount(total.value_string) +
-          "</span></div>";
+      for (const discountTotal of cart.totals) {
+        if (!DISCOUNT_CODES.includes(discountTotal.code)) continue;
+
+        if (COUPON_CODES.includes(discountTotal.code)) {
+          // Only a coupon total carries the coupon code; an automatic discount keeps its own title.
+          discountHtml +=
+            '<div class="flex items-center gap-1">' +
+            ICONS.coupon +
+            '<span class="text-muted text-sm flex-1">' +
+            (couponCode || discountTotal.title) +
+            "</span>" +
+            '<span class="text-success text-sm shrink-0 text-end">' +
+            formatDiscount(discountTotal.value_string) +
+            "</span></div>";
+        } else {
+          discountHtml +=
+            '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-muted text-sm">' +
+            discountTotal.title +
+            "</span>" +
+            '<span class="text-success text-sm shrink-0 text-end">' +
+            formatDiscount(discountTotal.value_string) +
+            "</span></div>";
+        }
       }
 
       if (giftCardDetails && giftCardDetails.code) {

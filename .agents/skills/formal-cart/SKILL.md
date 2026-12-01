@@ -48,6 +48,11 @@ Template properties:
   shopper will pay.
 - **DiscountSign** (J) — Promise: a discount renders with exactly one leading `-`.
   Harm: `--22.00` reads as a surcharge.
+- **DiscountLabels** (J) — Promise: with an automatic discount (`products_discount`) and
+  a coupon (`coupon` / `coupon_discount`) on one cart, the coupon code labels the coupon
+  total only, the automatic discount keeps its own title, each amount sits on one row,
+  and the gift-card row renders once. Harm: the shopper reads the automatic discount as
+  their coupon and the coupon as an unexplained discount.
 - **CouponSectionState** (J) — Promise: an applied coupon renders the chip and remove
   button and no form; otherwise the form renders with its submit disabled. Harm: the
   shopper cannot remove a coupon, or can submit an empty one.
@@ -64,6 +69,7 @@ JavaScript properties:
 - **TotalsRows** (N, `updateCartTotals`) — same promise and harm as above, on the AJAX
   path the platform uses to rewrite the summary.
 - **DiscountSign** (N, `formatDiscount` inside `updateCartTotals`) — same promise.
+- **DiscountLabels** (N, `updateCartTotals`) — same promise as above, on the AJAX path.
 - **TotalsTextEscaping** (N, `updateCartTotals`) — same promise as CartTextEscaping on
   the JS path. **FINDING 5.**
 - **ProgressWidth** (N, `updateFreeShippingProgress`) — same promise as above; the JS
@@ -127,11 +133,13 @@ JavaScript properties:
 | SectionGating | J | `templates/cart.jinja`; `components/cart/coupon-code.jinja`, `loyalty-program.jinja`, `gift-order.jinja`, `gift-card-display.jinja`, `checkout-buttons.jinja`, `empty-state.jinja` | holds |
 | TotalsRows | J | `components/cart/order-summary.jinja` (`for cartTotal in cart.totals`) | holds |
 | DiscountSign | J | `components/cart/order-summary.jinja` (discount branch) | holds |
+| DiscountLabels | J | `components/cart/order-summary.jinja` (discount group) | holds |
 | CouponSectionState | J | `components/cart/coupon-code.jinja` | holds |
 | ProgressWidth | J | `components/cart/shipping-progress.jinja` (`style="width: …%"`, truck offset) | **violation** |
 | CartTextEscaping | J | `components/cart/order-summary.jinja`, `components/cart/coupon-code.jinja` | **violation** |
 | TotalsRows (JS) | N | `assets/js/cart/totals.js:updateCartTotals` | holds |
 | DiscountSign (JS) | N | `assets/js/cart/totals.js:updateCartTotals` (`formatDiscount`) | holds |
+| DiscountLabels (JS) | N | `assets/js/cart/totals.js:updateCartTotals` (discount group) | holds |
 | TotalsTextEscaping | N | `assets/js/cart/totals.js:updateCartTotals` | **violation** |
 | ProgressWidth (JS) | N | `assets/js/cart/totals.js:updateFreeShippingProgress` | **violation** |
 | QuantityBounds | N | `assets/js/features/qty-input.js:updateQuantity`, `handleInputChange` | holds |
