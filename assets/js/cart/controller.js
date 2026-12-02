@@ -48,7 +48,6 @@ let config = {
     itemsCount: "%(count)s items",
     freeShippingApplied: "Free shipping applied!",
     addMoreForFreeShipping: "Add %(total)s more to get free shipping",
-    discount: "Discount",
     loyalty: "Loyalty"
   }
 };
