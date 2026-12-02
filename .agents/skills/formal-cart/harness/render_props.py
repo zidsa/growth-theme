@@ -31,6 +31,7 @@ EXPECTED = {
     "CartPageShape": "holds",
     "TotalsRows": "holds",
     "DiscountSign": "holds",
+    "DiscountLabels": "holds",
     "CouponSectionState": "holds",
     "SectionGating": "holds",
     "ProgressWidth": "violation",  # finding: the percentage is emitted unclamped
@@ -202,7 +203,7 @@ def prop_totals_rows(env):
             if row["code"] == "total":
                 continue
             value = row["value_string"]
-            if row["code"] in ("discount", "coupon_discount", "products_discount"):
+            if row["code"] in DISCOUNT_CODES:
                 value = value if value.startswith("-") else "-" + value
             tally(failures, f"{label} {row['code']}", value in block, f"missing {value!r}")
             if row["code"] != "products_discount":
@@ -234,11 +235,65 @@ def prop_discount_sign(env):
         tally(failures, f"discount {value}", want in block, f"expected {want!r} in the summary")
         tally(failures, f"discount {value}", "--" not in block, "double sign")
     # A coupon row keeps its own code and shows the discount once.
-    cart = cart_state(coupon={"code": "SAVE10"}, totals=totals(discount="-30.00 SAR"))
+    rows = [dict(r, code="coupon") if r["code"] == "products_discount" else r for r in totals(discount="-30.00 SAR")]
+    cart = cart_state(coupon={"code": "SAVE10"}, totals=rows)
     block = render(env, "components/cart/order-summary.jinja", cart=cart)
     tally(failures, "coupon row", "SAVE10" in block, "coupon code missing")
     tally(failures, "coupon row", block.count("-30.00 SAR") == 1, "coupon discount rendered more than once")
     return "DiscountSign", failures
+
+
+DISCOUNT_CODES = ("discount", "products_discount", "coupon", "coupon_discount")
+
+
+def summary_rows(block):
+    """Each summary row's visible text, one string per `flex items-center` row."""
+    parts = re.split(r'<div class="flex items-center', block)[1:]
+    return [re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", part)).strip() for part in parts]
+
+
+def discount_label_cases():
+    """An automatic discount and a coupon on one cart, as the cart API returns them."""
+    both = [
+        {"code": "sub_totals_before_vat", "title": "المجموع الفرعي", "value_string": "466.96 SAR"},
+        {"code": "products_discount", "title": "الخصم", "value_string": "-32.17 SAR"},
+        {"code": "coupon", "title": "قسيمة التخفيض", "value_string": "-52.17 SAR"},
+        {"code": "vat", "title": "ضريبة القيمة المضافة", "value_string": "57.39 SAR"},
+        {"code": "total", "title": "المجموع", "value_string": "440.00 SAR"},
+    ]
+    gift = {"code": "GIFT-1", "amount_string": "50.00 SAR"}
+    return [
+        ("auto + coupon", both, {"code": "SAVE10"}, {}),
+        ("auto + coupon + gift card", both, {"code": "SAVE10"}, gift),
+        ("auto only, coupon attached", [r for r in both if r["code"] != "coupon"], {"code": "SAVE10"}, {}),
+        ("coupon only", [r for r in both if r["code"] != "products_discount"], {"code": "SAVE10"}, {}),
+    ]
+
+
+def prop_discount_labels(env):
+    """The coupon code labels the coupon total only; an automatic discount keeps its title."""
+    failures = []
+    for label, rows, coupon, gift in discount_label_cases():
+        cart = cart_state(totals=rows, coupon=coupon, gift_card_details=gift)
+        block = render(env, "components/cart/order-summary.jinja", cart=cart)
+        texts = summary_rows(block)
+        for row in rows:
+            if row["code"] not in DISCOUNT_CODES:
+                continue
+            owning = [t for t in texts if row["value_string"] in t]
+            tally(failures, f"{label} {row['code']}", len(owning) == 1, f"{row['value_string']} not on exactly one row")
+            if len(owning) != 1:
+                continue
+            if row["code"] in ("coupon", "coupon_discount"):
+                tally(failures, f"{label} coupon", coupon["code"] in owning[0], "coupon code not on the coupon row")
+            else:
+                tally(failures, f"{label} {row['code']}", coupon["code"] not in owning[0], "coupon code labels an automatic discount")
+                tally(failures, f"{label} {row['code']}", row["title"] in owning[0], "automatic discount lost its title")
+        has_coupon_total = any(r["code"] in ("coupon", "coupon_discount") for r in rows)
+        tally(failures, label, block.count(coupon["code"]) == (1 if has_coupon_total else 0), "coupon code count")
+        if gift:
+            tally(failures, label, block.count(gift["code"]) == 1, "gift card row not rendered once")
+    return "DiscountLabels", failures
 
 
 def prop_coupon_section_state(env):
@@ -367,6 +422,7 @@ PROPERTIES = [
     prop_cart_page_shape,
     prop_totals_rows,
     prop_discount_sign,
+    prop_discount_labels,
     prop_coupon_section_state,
     prop_section_gating,
     prop_progress_width,

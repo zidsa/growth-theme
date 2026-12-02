@@ -11,7 +11,12 @@
       class="flex flex-col gap-4"
       data-cart-totals
     >
+      {# Totals codes shown as discounts; the coupon ones carry the applied coupon code. #}
+      {% set discount_codes = ['discount', 'products_discount', 'coupon', 'coupon_discount'] %}
+      {% set coupon_codes = ['coupon', 'coupon_discount'] %}
       {% for cartTotal in cart.totals %}
+        {% set discount_value = cartTotal.value_string|string %}
+        {% set discount_display = discount_value if discount_value.startswith('-') else '-' ~ discount_value %}
         {% if cartTotal.code == 'sub_totals' %}
           <div class="flex items-center justify-between gap-2">
             <span class="text-foreground text-sm">
@@ -29,13 +34,11 @@
             <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
             <span class="text-foreground text-sm shrink-0 text-end">{{ cartTotal.value_string }}</span>
           </div>
-        {% elif cartTotal.code == 'discount' or cartTotal.code == 'coupon_discount' or cartTotal.code == 'products_discount' %}
+        {% elif cartTotal.code in coupon_codes %}
           <div class="flex flex-col gap-2">
-            <span class="text-foreground text-sm">{{ _("Discount") }}</span>
-            {% set discount_value = cartTotal.value_string|string %}
-            {% set discount_display = discount_value if discount_value.startswith('-') else '-' ~ discount_value %}
             {% if cart.coupon and cart.coupon.code %}
               <div class="flex items-center gap-1">
+                <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
                 <svg
                   class="text-muted size-4 shrink-0"
                   viewBox="0 0 16 16"
@@ -50,7 +53,7 @@
               </div>
             {% else %}
               <div class="flex items-center justify-between gap-2">
-                <span class="text-muted text-sm">{{ cartTotal.title }}</span>
+                <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
                 <span class="text-success text-sm shrink-0 text-end">{{ discount_display }}</span>
               </div>
             {% endif %}
@@ -92,6 +95,11 @@
                 </span>
               </div>
             {% endif %}
+          </div>
+        {% elif cartTotal.code in discount_codes %}
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
+            <span class="text-success text-sm shrink-0 text-end">{{ discount_display }}</span>
           </div>
         {% elif cartTotal.code == 'tax' or cartTotal.code == 'vat' %}
           <div class="flex items-center justify-between gap-2">

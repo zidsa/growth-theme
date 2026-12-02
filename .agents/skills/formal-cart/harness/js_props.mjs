@@ -31,6 +31,7 @@ const ROOT = path.resolve(rootIndex >= 0 ? argv[rootIndex + 1] : path.join(HERE,
 export const EXPECTED = {
   TotalsRows: "holds",
   DiscountSign: "holds",
+  DiscountLabels: "holds",
   TotalsTextEscaping: "violation", // finding: cart strings are interpolated into innerHTML
   ProgressWidth: "violation", // finding: percentage from the API is not clamped
   QuantityBounds: "holds",
@@ -141,7 +142,7 @@ async function totalsRows() {
     // Every entry except the total reaches the summary with its own value.
     for (const t of cart.totals) {
       if (t.code === "total") continue;
-      const isDiscount = ["discount", "coupon_discount", "products_discount"].includes(t.code);
+      const isDiscount = isDiscountish(t);
       const want = isDiscount ? formatDiscount(t.value_string) : t.value_string;
       r.ok(`${tag} ${t.code} present`, html.includes(want), `missing ${JSON.stringify(want)}`);
       if (!isDiscount) {
@@ -175,8 +176,64 @@ async function totalsRows() {
   return { name: "TotalsRows", holds: r.failures.length === 0, detail: r.failures.slice(0, 3) };
 }
 
+const DISCOUNT_CODES = ["discount", "products_discount", "coupon", "coupon_discount"];
+const COUPON_CODES = ["coupon", "coupon_discount"];
+
 function isDiscountish(total) {
-  return ["discount", "coupon_discount", "products_discount"].includes(total.code);
+  return DISCOUNT_CODES.includes(total.code);
+}
+
+/** Each summary row's visible text, one string per `flex items-center` row. */
+function summaryRows(html) {
+  return html.split('<div class="flex items-center').slice(1).map(text);
+}
+
+async function discountLabels() {
+  const sink = new El("div");
+  installDom({ query: (s) => (s === "[data-cart-totals]" ? sink : null) });
+  const mod = await importPlain("assets/js/cart/totals.js", { root: ROOT });
+  const r = new Recorder();
+
+  // An automatic discount and a coupon on one cart, as the cart API returns them.
+  const both = [
+    { code: "sub_totals_before_vat", title: "Subtotal", value_string: "466.96 SAR" },
+    { code: "products_discount", title: "Discount", value_string: "-32.17 SAR" },
+    { code: "coupon", title: "Coupon", value_string: "-52.17 SAR" },
+    { code: "vat", title: "VAT", value_string: "57.39 SAR" },
+    { code: "total", title: "Total", value_string: "440.00 SAR" },
+  ];
+  const coupon = { code: "SAVE10" };
+  const gift = { code: "GIFT-1", amount_string: "50.00 SAR" };
+  const cases = [
+    ["auto + coupon", both, null],
+    ["auto + coupon + gift card", both, gift],
+    ["auto only, coupon attached", both.filter((t) => t.code !== "coupon"), null],
+    ["coupon only", both.filter((t) => t.code !== "products_discount"), null],
+  ];
+
+  for (const [label, totals, giftCard] of cases) {
+    sink.innerHTML = "";
+    const cart = { products_count: 4, currency: { cart_currency: { code: "SAR" } }, coupon, totals };
+    if (giftCard) cart.gift_card_details = giftCard;
+    mod.updateCartTotals(cart, { translations: {} });
+    const html = sink.innerHTML;
+    const rows = summaryRows(html);
+    for (const t of totals.filter(isDiscountish)) {
+      const owning = rows.filter((row) => row.includes(t.value_string));
+      r.eq(`${label} ${t.code} rows`, owning.length, 1);
+      if (owning.length !== 1) continue;
+      if (COUPON_CODES.includes(t.code)) {
+        r.ok(`${label} coupon label`, owning[0].includes(coupon.code), "coupon code not on the coupon row");
+      } else {
+        r.ok(`${label} ${t.code} label`, !owning[0].includes(coupon.code), "coupon code labels an automatic discount");
+        r.ok(`${label} ${t.code} title`, owning[0].includes(t.title), "automatic discount lost its title");
+      }
+    }
+    const hasCouponTotal = totals.some((t) => COUPON_CODES.includes(t.code));
+    r.eq(`${label} coupon code count`, html.split(coupon.code).length - 1, hasCouponTotal ? 1 : 0);
+    if (giftCard) r.eq(`${label} gift card rows`, html.split(giftCard.code).length - 1, 1);
+  }
+  return { name: "DiscountLabels", holds: r.failures.length === 0, detail: r.failures.slice(0, 3) };
 }
 
 async function discountSign() {
@@ -1116,6 +1173,7 @@ async function refreshFailureFallback() {
 const PROPERTY_NAMES = {
   totalsRows: "TotalsRows",
   discountSign: "DiscountSign",
+  discountLabels: "DiscountLabels",
   totalsTextEscaping: "TotalsTextEscaping",
   progressWidth: "ProgressWidth",
   quantityBounds: "QuantityBounds",
@@ -1138,6 +1196,7 @@ const PROPERTY_NAMES = {
 const PROPERTIES = [
   totalsRows,
   discountSign,
+  discountLabels,
   totalsTextEscaping,
   progressWidth,
   quantityBounds,
