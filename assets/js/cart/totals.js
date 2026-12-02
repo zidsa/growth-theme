@@ -6,12 +6,11 @@
 
 // SVG icons for discount section
 const ICONS = {
-  coupon: `<svg class="text-muted size-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M13.333 7.333V4.667A.667.667 0 0012.667 4h-10A.667.667 0 002 4.667v2.666a1.333 1.333 0 010 2.667v2.667c0 .368.299.666.667.666h10a.667.667 0 00.666-.666V9.333a1.333 1.333 0 010-2.667z" /></svg>`,
   giftCard: `<svg class="text-muted size-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M14 5.333h-1.82a2 2 0 00.153-.767 2 2 0 00-2-2c-.78 0-1.467.433-1.82 1.1L8 4.487l-.513-.82A2.005 2.005 0 005.667 2.566a2 2 0 00-2 2c0 .273.06.533.153.767H2a1.333 1.333 0 00-1.333 1.333V8c0 .367.3.667.666.667h.334v4c0 .733.6 1.333 1.333 1.333h10c.733 0 1.333-.6 1.333-1.333v-4h.334c.366 0 .666-.3.666-.667V6.667A1.333 1.333 0 0014 5.333zm-3.667-1.767a.667.667 0 01.667.667.667.667 0 01-.667.667H8.867l.666-1.067a.664.664 0 01.8-.267zm-4.666 0a.664.664 0 01.8.267l.666 1.067H5.667A.667.667 0 015 4.233a.667.667 0 01.667-.667z" /></svg>`,
   loyalty: `<svg class="text-muted size-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.333l1.987 4.027 4.446.647-3.217 3.133.76 4.427L8 11.387l-3.976 2.18.76-4.427-3.217-3.133 4.446-.647L8 1.333z" /></svg>`
 };
 
-// Totals codes shown as discounts; the coupon ones carry the applied coupon code.
+// Totals codes shown as discounts; the coupon ones also list gift card and loyalty lines.
 const DISCOUNT_CODES = ["discount", "products_discount", "coupon", "coupon_discount"];
 const COUPON_CODES = ["coupon", "coupon_discount"];
 
@@ -34,7 +33,6 @@ export function updateCartTotals(cart, config) {
 
   const translations = config?.translations || {};
   const itemsCountText = (translations.itemsCount || "%(count)s items").replace("%(count)s", cart.products_count);
-  const couponCode = cart.coupon?.code || "";
   const giftCardDetails = cart.gift_card_details;
   const loyaltyRedemption = cart.loyalty_applied_redemption_method;
 
@@ -65,31 +63,15 @@ export function updateCartTotals(cart, config) {
         total.value_string +
         "</span></div>";
     } else if (COUPON_CODES.includes(total.code)) {
-      let discountHtml = '<div class="flex flex-col gap-2">';
-
-      if (couponCode) {
-        discountHtml +=
-          '<div class="flex items-center gap-1">' +
-          '<span class="text-foreground text-sm">' +
-          total.title +
-          "</span>" +
-          ICONS.coupon +
-          '<span class="text-muted text-sm flex-1">' +
-          couponCode +
-          "</span>" +
-          '<span class="text-success text-sm shrink-0 text-end">' +
-          formatDiscount(total.value_string) +
-          "</span></div>";
-      } else {
-        discountHtml +=
-          '<div class="flex items-center justify-between gap-2">' +
-          '<span class="text-muted text-sm">' +
-          total.title +
-          "</span>" +
-          '<span class="text-success text-sm shrink-0 text-end">' +
-          formatDiscount(total.value_string) +
-          "</span></div>";
-      }
+      let discountHtml =
+        '<div class="flex flex-col gap-2">' +
+        '<div class="flex items-center justify-between gap-2">' +
+        '<span class="text-foreground text-sm">' +
+        total.title +
+        "</span>" +
+        '<span class="text-success text-sm shrink-0 text-end">' +
+        formatDiscount(total.value_string) +
+        "</span></div>";
 
       if (giftCardDetails && giftCardDetails.code) {
         discountHtml +=

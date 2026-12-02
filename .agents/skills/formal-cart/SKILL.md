@@ -49,10 +49,10 @@ Template properties:
 - **DiscountSign** (J) — Promise: a discount renders with exactly one leading `-`.
   Harm: `--22.00` reads as a surcharge.
 - **DiscountLabels** (J) — Promise: with an automatic discount (`products_discount`) and
-  a coupon (`coupon` / `coupon_discount`) on one cart, the coupon code labels the coupon
-  total only, the automatic discount keeps its own title, each amount sits on one row,
-  and the gift-card row renders once. Harm: the shopper reads the automatic discount as
-  their coupon and the coupon as an unexplained discount.
+  a coupon (`coupon` / `coupon_discount`) on one cart, each discount row shows its own
+  title (the backend coupon title already carries the code), the theme adds no coupon
+  code beside it, each amount sits on one row, and the gift-card row renders once. Harm:
+  the shopper reads the automatic discount as their coupon, or sees the code twice.
 - **CouponSectionState** (J) — Promise: an applied coupon renders the chip and remove
   button and no form; otherwise the form renders with its submit disabled. Harm: the
   shopper cannot remove a coupon, or can submit an empty one.
