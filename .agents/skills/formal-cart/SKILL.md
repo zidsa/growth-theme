@@ -133,13 +133,13 @@ JavaScript properties:
 | SectionGating | J | `templates/cart.jinja`; `components/cart/coupon-code.jinja`, `loyalty-program.jinja`, `gift-order.jinja`, `gift-card-display.jinja`, `checkout-buttons.jinja`, `empty-state.jinja` | holds |
 | TotalsRows | J | `components/cart/order-summary.jinja` (`for cartTotal in cart.totals`) | holds |
 | DiscountSign | J | `components/cart/order-summary.jinja` (discount branch) | holds |
-| DiscountLabels | J | `components/cart/order-summary.jinja` (discount group) | holds |
+| DiscountLabels | J | `components/cart/order-summary.jinja` (`products_discount` row, coupon row) | holds |
 | CouponSectionState | J | `components/cart/coupon-code.jinja` | holds |
 | ProgressWidth | J | `components/cart/shipping-progress.jinja` (`style="width: …%"`, truck offset) | **violation** |
 | CartTextEscaping | J | `components/cart/order-summary.jinja`, `components/cart/coupon-code.jinja` | **violation** |
 | TotalsRows (JS) | N | `assets/js/cart/totals.js:updateCartTotals` | holds |
 | DiscountSign (JS) | N | `assets/js/cart/totals.js:updateCartTotals` (`formatDiscount`) | holds |
-| DiscountLabels (JS) | N | `assets/js/cart/totals.js:updateCartTotals` (discount group) | holds |
+| DiscountLabels (JS) | N | `assets/js/cart/totals.js:updateCartTotals` (`products_discount` row, coupon row) | holds |
 | TotalsTextEscaping | N | `assets/js/cart/totals.js:updateCartTotals` | **violation** |
 | ProgressWidth (JS) | N | `assets/js/cart/totals.js:updateFreeShippingProgress` | **violation** |
 | QuantityBounds | N | `assets/js/features/qty-input.js:updateQuantity`, `handleInputChange` | holds |
