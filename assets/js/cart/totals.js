@@ -11,6 +11,10 @@ const ICONS = {
   loyalty: `<svg class="text-muted size-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.333l1.987 4.027 4.446.647-3.217 3.133.76 4.427L8 11.387l-3.976 2.18.76-4.427-3.217-3.133 4.446-.647L8 1.333z" /></svg>`
 };
 
+// Totals codes shown as discounts; the coupon ones carry the applied coupon code.
+const DISCOUNT_CODES = ["discount", "products_discount", "coupon", "coupon_discount"];
+const COUPON_CODES = ["coupon", "coupon_discount"];
+
 // Format a discount value with a single negative sign
 const formatDiscount = (value) => {
   const str = String(value || "");
@@ -60,16 +64,7 @@ export function updateCartTotals(cart, config) {
         '<span class="text-foreground text-sm shrink-0 text-end">' +
         total.value_string +
         "</span></div>";
-    } else if (total.code === "products_discount") {
-      totalsHtml +=
-        '<div class="flex items-center justify-between gap-2">' +
-        '<span class="text-foreground text-sm">' +
-        total.title +
-        "</span>" +
-        '<span class="text-success text-sm shrink-0 text-end">' +
-        formatDiscount(total.value_string) +
-        "</span></div>";
-    } else if (total.code === "discount" || total.code === "coupon_discount" || total.code === "coupon") {
+    } else if (COUPON_CODES.includes(total.code)) {
       let discountHtml = '<div class="flex flex-col gap-2">';
 
       if (couponCode) {
@@ -126,6 +121,15 @@ export function updateCartTotals(cart, config) {
 
       discountHtml += "</div>";
       totalsHtml += discountHtml;
+    } else if (DISCOUNT_CODES.includes(total.code)) {
+      totalsHtml +=
+        '<div class="flex items-center justify-between gap-2">' +
+        '<span class="text-foreground text-sm">' +
+        total.title +
+        "</span>" +
+        '<span class="text-success text-sm shrink-0 text-end">' +
+        formatDiscount(total.value_string) +
+        "</span></div>";
     } else if (total.code === "tax" || total.code === "vat") {
       totalsHtml +=
         '<div class="flex items-center justify-between gap-2">' +
