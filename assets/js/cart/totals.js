@@ -54,22 +54,30 @@ export function updateCartTotals(cart, config) {
         '<span class="text-foreground text-sm shrink-0 text-end">' +
         total.value_string +
         "</span></div>";
-    } else if (total.code === "discount" || total.code === "coupon_discount" || total.code === "products_discount") {
+    } else if (total.code === "products_discount") {
+      totalsHtml +=
+        '<div class="flex items-center justify-between gap-2">' +
+        '<span class="text-foreground text-sm">' +
+        total.title +
+        "</span>" +
+        '<span class="text-success text-sm shrink-0 text-end">' +
+        total.value_string +
+        "</span></div>";
+    } else if (total.code === "discount" || total.code === "coupon_discount" || total.code === "coupon") {
       // Helper to format discount value with single negative sign
       const formatDiscount = (value) => {
         const str = String(value || "");
         return str.startsWith("-") ? str : "-" + str;
       };
 
-      let discountHtml =
-        '<div class="flex flex-col gap-2">' +
-        '<span class="text-foreground text-sm">' +
-        (translations.discount || "Discount") +
-        "</span>";
+      let discountHtml = '<div class="flex flex-col gap-2">';
 
       if (couponCode) {
         discountHtml +=
           '<div class="flex items-center gap-1">' +
+          '<span class="text-foreground text-sm">' +
+          total.title +
+          "</span>" +
           ICONS.coupon +
           '<span class="text-muted text-sm flex-1">' +
           couponCode +

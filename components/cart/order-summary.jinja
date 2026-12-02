@@ -29,13 +29,18 @@
             <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
             <span class="text-foreground text-sm shrink-0 text-end">{{ cartTotal.value_string }}</span>
           </div>
-        {% elif cartTotal.code == 'discount' or cartTotal.code == 'coupon_discount' or cartTotal.code == 'products_discount' %}
+        {% elif cartTotal.code == 'products_discount' %}
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
+            <span class="text-success text-sm shrink-0 text-end">{{ cartTotal.value_string }}</span>
+          </div>
+        {% elif cartTotal.code == 'discount' or cartTotal.code == 'coupon_discount' or cartTotal.code == 'coupon' %}
           <div class="flex flex-col gap-2">
-            <span class="text-foreground text-sm">{{ _("Discount") }}</span>
             {% set discount_value = cartTotal.value_string|string %}
             {% set discount_display = discount_value if discount_value.startswith('-') else '-' ~ discount_value %}
             {% if cart.coupon and cart.coupon.code %}
               <div class="flex items-center gap-1">
+                <span class="text-foreground text-sm">{{ cartTotal.title }}</span>
                 <svg
                   class="text-muted size-4 shrink-0"
                   viewBox="0 0 16 16"
