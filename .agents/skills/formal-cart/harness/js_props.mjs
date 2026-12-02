@@ -177,7 +177,6 @@ async function totalsRows() {
 }
 
 const DISCOUNT_CODES = ["discount", "products_discount", "coupon", "coupon_discount"];
-const COUPON_CODES = ["coupon", "coupon_discount"];
 
 function isDiscountish(total) {
   return DISCOUNT_CODES.includes(total.code);
@@ -222,15 +221,9 @@ async function discountLabels() {
       const owning = rows.filter((row) => row.includes(t.value_string));
       r.eq(`${label} ${t.code} rows`, owning.length, 1);
       if (owning.length !== 1) continue;
-      if (COUPON_CODES.includes(t.code)) {
-        r.ok(`${label} coupon label`, owning[0].includes(coupon.code), "coupon code not on the coupon row");
-      } else {
-        r.ok(`${label} ${t.code} label`, !owning[0].includes(coupon.code), "coupon code labels an automatic discount");
-        r.ok(`${label} ${t.code} title`, owning[0].includes(t.title), "automatic discount lost its title");
-      }
+      r.ok(`${label} ${t.code} title`, owning[0].includes(t.title), "discount lost its title");
     }
-    const hasCouponTotal = totals.some((t) => COUPON_CODES.includes(t.code));
-    r.eq(`${label} coupon code count`, html.split(coupon.code).length - 1, hasCouponTotal ? 1 : 0);
+    r.ok(`${label} coupon code`, !html.includes(coupon.code), "theme adds the coupon code beside a title");
     if (giftCard) r.eq(`${label} gift card rows`, html.split(giftCard.code).length - 1, 1);
   }
   return { name: "DiscountLabels", holds: r.failures.length === 0, detail: r.failures.slice(0, 3) };
