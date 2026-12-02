@@ -414,9 +414,12 @@ class QuickViewManager {
     window.addEventListener("cart-updated", this.handleCartUpdated);
   }
 
-  setupDialogCloseListener() {
+  setupDialog() {
     const modal = document.getElementById(ELEMENTS.modal);
-    if (modal) modal.addEventListener("close", this.handleDialogClose);
+    if (!modal) return;
+    modal.addEventListener("close", this.handleDialogClose);
+    // Kit dropdown menus open on <body>, which can never paint above a modal (top layer) dialog.
+    modal.showModal = modal.show;
   }
 
   handleCartUpdated() {
@@ -430,7 +433,7 @@ class QuickViewManager {
   init() {
     this.setupPrefetchListeners();
     this.setupCartListener();
-    this.setupDialogCloseListener();
+    this.setupDialog();
   }
 
   destroy() {
