@@ -27,6 +27,14 @@ bash .agents/skills/formal-product/check.sh          # ROOT defaults to this che
 - exit 1 — `CHANGED <property> …` : the code moved against what this file records
 - exit 2 — `BLOCKED` : the storefront is not up, so P2–P8/P13 could not run
 
+`SKIP <property> … :: not judged :: …` is not a pass: the store's data cannot
+answer that property today (no bundle offer, no three-slide product, an API
+without a token). Rerun on a store that can; a SKIP never hides a CHANGED.
+
+The browser half talks to `/api/v1/*` through the storefront, so start it with
+`VITRIN_API_TOKEN` exported (see verify-growth-theme): without it
+`/api/v1/products/bundle-offers` answers 401 and P13 reports SKIP.
+
 `ROOT=/path/to/checkout` points it at another copy (that is how the break test
 works). `BASE=http://127.0.0.1:9005` points the browser half at another instance.
 A full run takes about a minute: P1 and P9–P12 take a second, the seven browser
@@ -76,6 +84,9 @@ update this section, not to widen the check.
 - `PASS` — the property held for every case in the bound.
 - `FINDING` — the recorded counterexample still reproduces; the run is still green
   because the finding is the expected outcome at this commit.
+- `SKIP … not judged` — the store's data cannot answer this property today (P2:
+  no three-slide product; P13: no bundle offer or the offers API refused the
+  token). Not a pass; rerun where the data exists.
 - `CHANGED` — the code no longer behaves as this file records, in either
   direction. Read the detail: a `harness error` is my bug (a selector moved, a
   fixture gained a field), a behavioural detail is a real change. Compare with
@@ -94,7 +105,11 @@ it, do not edit the property.
   points; labels come from the English defaults and one Arabic block.
 - P2 covers every click sequence of length ≤ 2 over `{next, prev, thumb 0..2}`
   (31 states) on a 3-image product, and assumes the shopper lets the carousel
-  settle between clicks.
+  settle between clicks. The clicks reach the control through its own DOM
+  `click()`: a forced click at a thumbnail scrolls the strip under the sticky
+  header, and the pointer then lands on the header logo and leaves the PDP — a
+  harness artifact, not a carousel state. A store with no three-slide product
+  reports SKIP, never FAIL.
 - P3 covers every image of the first product with three or more images.
 - P4 covers the first two option groups, up to two non-active items each, on the
   first product with options **and** parent images.
@@ -111,7 +126,8 @@ it, do not edit the property.
   `can_be_preordered` mean what the templates read them as.
 - Store data is discovered from `/api/v1/*` at run time (first match in the
   listed order), so a store with no out-of-stock product, no reviews or no
-  bundle offer reports that as the detail instead of passing silently.
+  bundle offer reports `SKIP … not judged` as the detail instead of passing
+  silently or failing.
 
 ## Coverage record
 
@@ -159,8 +175,10 @@ theme does with the selection.
   `gallery-arrows-swapped.patch` (P2: prev/next disabled states crossed),
   `questions-leak-anonymous.patch` (P11: anonymous asker's name printed),
   `time-ago-round.patch` (P1: `Math.floor` → `Math.round`). To repeat:
-  `rsync -a --exclude node_modules --exclude .git <repo>/ $SCRATCH/copy/`, apply the
-  patches with `patch -p1`, symlink `node_modules`, `npm run build:js` in the copy
+  create a throwaway worktree (`wt-add.sh`) or copy with
+  `rsync -a --exclude node_modules --exclude .git <repo>/ $SCRATCH/copy/`, run
+  `npm ci` in it (its own deps; never symlink another checkout's `node_modules`),
+  apply the patches with `patch -p1`, `npm run build:js` in the copy
   (JS mutants reach the browser half through the copy's built `theme.js`, which
   `check.sh` swaps in over the storefront's own), then
   `ROOT=$SCRATCH/copy bash check.sh` and expect `CHANGED P1`, `P2`, `P11` and exit 1.
