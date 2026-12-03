@@ -1,7 +1,7 @@
 ---
 name: formal-product
 description: Check the product group's promises (PDP buy box, gallery/zoom indices, variant identity, quick-view isolation, sticky bar, notify-me targeting, question email, review/question templates, bundle badges) against generated data and click sequences. Use before shipping a change to templates/product*, components/products/* or assets/js/product/*, and after a bug report there.
-sync-commit: 2b1c67df1fb4f69637887f375d22099b90dafeb5
+sync-commit: 439d5ff647dece4bd530a52f38a938e9a5e9f36a
 ---
 
 # formal-product
