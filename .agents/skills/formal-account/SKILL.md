@@ -1,6 +1,6 @@
 ---
 name: formal-account
-description: Formal property checks for growth-theme's account group (js/features/phone-input.js, js/features/wishlist.js and the templates that feed them). Bounded-exhaustive checks over the real modules in headless Chrome plus Jinja render checks; asserts the recorded outcome of each property, including seven known defects. Use after changing either module, components/ui/phone-input.jinja or components/products/wishlist-button.jinja.
+description: Formal property checks for growth-theme's account group (js/features/phone-input.js, js/features/wishlist.js and the templates that feed them). Bounded-exhaustive checks over the real modules in headless Chrome plus Jinja render checks; asserts the recorded outcome of each property, including six known defects. Use after changing either module, components/ui/phone-input.jinja or components/products/wishlist-button.jinja.
 sync-commit: 2b1c67df1fb4f69637887f375d22099b90dafeb5
 ---
 
@@ -40,7 +40,7 @@ Modules: P = `js/features/phone-input.js`, W = `js/features/wishlist.js`.
 | `wishlist-callers` (W, template) | Every include of the button is inside a `with product_id=…` block and nothing hand-writes `data-wishlist-btn`. | A heart with an empty product id that does nothing. | Jinja/source scan over all templates. |
 | `wishlist-states` (W) | For every sequence (≤4 steps) of clicks on two buttons, call success and failure: label, disabled flag, icon and set membership agree; never two writes in flight for a product; no spinner survives. | A wishlist that shows the wrong state or double-writes. | Browser, 340 sequences; async state machine → exhaustive interleavings are cheaper than a TLA+ model of two buttons. |
 | `wishlist-refresh-midflight` (W) | A `products-updated` event (every filter/pagination render) keeps the spinner of a request still in flight. | The re-render re-enables the button; a second click sends a second write. **Finding.** | Browser. |
-| `wishlist-duplicates` (W) | When a product has two buttons (card + quick view), both show the same state and the clicked one shows the spinner. | The spinner appears on the wrong button, a second click is not blocked, buttons disagree afterwards. **Finding.** | Browser. |
+| `wishlist-duplicates` (W) | When a product has two buttons (card + quick view), both show the same state and the clicked one shows the spinner. | The spinner appears on the wrong button, a second click is not blocked, buttons disagree afterwards. | Browser. |
 | `wishlist-guest-redirect` (W) | A guest click calls no SDK write and goes to `/auth/login?redirect_to=<encoded pathname>` on the same origin, for odd paths (`%2F%2Fevil`, quotes, `&`). | Open redirect or lost return path. | Browser, 8 paths. |
 | `wishlist-sync` (W) | Wishlist responses (`results` objects, plain id array, empty, null, unknown shape) map to the right filled/empty set; 401/403/500/unknown errors leave a guest. | Hearts filled for products not on the wishlist. | Browser, 5 shapes + 4 errors. |
 | `wishlist-sdk-wait` (W) | The SDK is found whenever it appears within 20 waits (delays capped at 2000 ms); later it gives up as guest and `refresh()` recovers. | Wishlist stays dead on slow SDK load. | Browser with the timer collapsed, SDK appearing at wait 0/1/5/19/20/25. |
@@ -56,7 +56,6 @@ All asserted by `check.sh`: exit 0 while the counterexample still reproduces (a 
 - **`phone-dial-collision`**: options with the same dial code (`+1`: US, CA; `+7`: RU, KZ) are all marked selected because selection is by dial code, not country code.
 - **`phone-escape`**: the keydown handler for `Escape` calls `popover.hidePopover()` and `countryTrigger.focus()` but not `preventDefault()`; the same Escape reaches the modal `<dialog>`, which cancels (closes) and focus falls to the body.
 - **`wishlist-refresh-midflight`**: `updateAllButtons()` (bound to `products-updated` and `content:loaded`) re-derives every button from `wishlistProductIds`, so an in-flight "loading" button becomes "empty"/"filled" and enabled again.
-- **`wishlist-duplicates`**: `getButton()` is `querySelector`, the first match only; a second button for the same product never gets the spinner or the new state, and the second click is not blocked.
 - **`wishlist-label-language`**: labels come from `window.wishlistConfig?.labels`, which no template, schema or script in the repo defines, so `setButtonState` writes the English fallbacks over the translated `aria-label`.
 
 Also seen, not asserted: `formatPhone` keeps at most 14 digits (`slice(10, 14)`); the longest `phoneLengths` entry in `countries.js` is 13, so 15+ typed digits are cut off silently.
@@ -96,7 +95,7 @@ Individual halves (print `PROPERTY <id> <ok|finding> <signature>` plus the first
 | `phone-escape` | `props/browser.py:prop_phone_escape` → `phone-input.js` search keydown handler |
 | `phone-wiring` | `props/templates.py:phone_wiring` → `components/ui/phone-input.jinja` |
 | `wishlist-template`, `wishlist-callers` | `props/templates.py:wishlist_template`, `wishlist_callers` → `components/products/wishlist-button.jinja`, `product-card.jinja`, `templates/product.jinja` |
-| `wishlist-states`, `wishlist-refresh-midflight`, `wishlist-duplicates` | `props/browser.py:prop_wishlist_states`, `prop_wishlist_refresh_midflight`, `prop_wishlist_duplicates` → `wishlist.js:handleWishlistClick`, `addToWishlist`, `removeFromWishlist`, `updateAllButtons`, `getButton` |
+| `wishlist-states`, `wishlist-refresh-midflight`, `wishlist-duplicates` | `props/browser.py:prop_wishlist_states`, `prop_wishlist_refresh_midflight`, `prop_wishlist_duplicates` → `wishlist.js:handleWishlistClick`, `addToWishlist`, `removeFromWishlist`, `updateAllButtons`, `setProductState` |
 | `wishlist-guest-redirect`, `wishlist-sync`, `wishlist-sdk-wait`, `wishlist-label-language` | `props/browser.py:prop_wishlist_guest`, `prop_wishlist_sync`, `prop_wishlist_sdk_wait`, `prop_wishlist_label_language` → `wishlist.js:redirectToLogin`, `syncWishlistState`, `waitForZidSDK`, constructor `LABELS` |
 
 Mutations proven caught (copy of the repo, never the working tree): `mutants/phone-truncate.patch`
