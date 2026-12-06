@@ -9,6 +9,7 @@ const listingPage = `<!doctype html>
 <html lang="ar" dir="rtl">
   <head><meta charset="utf-8" /></head>
   <body data-template="home">
+    <button type="button" id="card-heart" data-wishlist-btn data-product-id="p-ronaq"></button>
     <el-dialog id="quick-view-dialog">
       <dialog id="product-quick-view-modal" style="position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none">
         <div id="quick-view-skeleton"></div>
@@ -26,6 +27,7 @@ const productPage = `<!doctype html>
   <head><meta charset="utf-8" /></head>
   <body data-template="product_details">
     <div id="product-main-section">
+      <button type="button" data-wishlist-btn data-product-id="p-ronaq"></button>
       <div id="custom-choice-dropdown-1"></div>
 
       <script type="module" defer>
@@ -54,7 +56,27 @@ const productPage = `<!doctype html>
 
 async function loadTheme(page) {
   await page.addInitScript(() => {
-    window.zid = { cart: { get: async () => ({ products: [] }) } };
+    window.wishlistCalls = [];
+    window.zid = {
+      cart: { get: async () => ({ products: [] }) },
+      account: {
+        wishlists: async () => ({ results: [] }),
+        addToWishlists: (body) => {
+          window.wishlistCalls.push(["add", body.product_ids[0]]);
+          return new Promise((resolve, reject) => {
+            window.resolveWishlist = () => resolve({ ok: true });
+            window.rejectWishlist = () => reject(new Error("save failed"));
+          });
+        },
+        removeFromWishlist: (id) => {
+          window.wishlistCalls.push(["remove", id]);
+          return new Promise((resolve, reject) => {
+            window.resolveWishlist = () => resolve({});
+            window.rejectWishlist = () => reject(new Error("save failed"));
+          });
+        }
+      }
+    };
 
     // Stand-in for @tailwindplus/elements el-dialog: show/hide and the native close event.
     customElements.define(
@@ -95,6 +117,63 @@ test("quick view mounts custom choice fields on first open and on re-open of the
 
   await page.evaluate((path) => window.quickViewManager.open("ronaq-abaya", path), productPath);
   await expect(field).toContainText("المقاس *");
+});
+
+test("quick view wishlist heart locks while saving, sends one request, then shows the saved state", async ({
+  page
+}) => {
+  await loadTheme(page);
+  await expect(page.locator("#card-heart")).toHaveAttribute("aria-label", "Add to wishlist");
+  await page.evaluate((path) => window.quickViewManager.open("ronaq-abaya", path), productPath);
+  const modalHeart = page.locator("#quick-view-content [data-wishlist-btn]");
+
+  await modalHeart.click();
+  await expect(modalHeart).toBeDisabled();
+  await modalHeart.click({ force: true });
+  expect(await page.evaluate(() => window.wishlistCalls)).toEqual([["add", "p-ronaq"]]);
+
+  await page.evaluate(() => window.resolveWishlist());
+  await expect(modalHeart).toHaveAttribute("aria-label", "Remove from wishlist");
+  await expect(page.locator("#card-heart")).toHaveAttribute("aria-label", "Remove from wishlist");
+
+  await modalHeart.click();
+  await expect(modalHeart).toBeDisabled();
+  await modalHeart.click({ force: true });
+  expect(await page.evaluate(() => window.wishlistCalls)).toEqual([
+    ["add", "p-ronaq"],
+    ["remove", "p-ronaq"]
+  ]);
+
+  await page.evaluate(() => window.resolveWishlist());
+  await expect(modalHeart).toHaveAttribute("aria-label", "Add to wishlist");
+  await expect(page.locator("#card-heart")).toHaveAttribute("aria-label", "Add to wishlist");
+});
+
+test("quick view wishlist heart unlocks with the prior state when a save fails", async ({ page }) => {
+  await loadTheme(page);
+  await page.evaluate((path) => window.quickViewManager.open("ronaq-abaya", path), productPath);
+  const hearts = [page.locator("#quick-view-content [data-wishlist-btn]"), page.locator("#card-heart")];
+  const expectHearts = async (label) => {
+    for (const heart of hearts) {
+      await expect(heart).toHaveAttribute("aria-label", label);
+      await expect(heart).toBeEnabled();
+    }
+  };
+
+  await hearts[0].click();
+  await expect(hearts[0]).toBeDisabled();
+  await page.evaluate(() => window.rejectWishlist());
+  await expectHearts("Add to wishlist");
+
+  await hearts[0].click();
+  await expect(hearts[0]).toBeDisabled();
+  await page.evaluate(() => window.resolveWishlist());
+  await expectHearts("Remove from wishlist");
+
+  await hearts[0].click();
+  await expect(hearts[0]).toBeDisabled();
+  await page.evaluate(() => window.rejectWishlist());
+  await expectHearts("Remove from wishlist");
 });
 
 test("quick view shows a custom choice dropdown's options above itself and keeps the pick", async ({ page }) => {
