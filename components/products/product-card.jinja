@@ -140,6 +140,10 @@
       >
         {{ _("Notify me when available") }}
       </button>
+    {% elif product.product_class == 'dynamic_bundle' %}
+      <a href="{{ url_for('product_details', slug=product.slug) }}" class="btn btn-outlined btn-lg w-full md:group-data-[grid=list]/grid:w-1/2">
+        {{ _("Select options") }}
+      </a>
     {% else %}
       {# Add to Cart / Quick View Button #}
       {% set has_options = product.has_options or product.has_fields %}
