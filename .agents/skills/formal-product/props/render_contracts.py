@@ -431,7 +431,8 @@ def p11_questions(root):
 
 def p12_card(root):
     """A product card shows exactly one cart action, and it is the action the
-    product's stock and options allow."""
+    product's stock and options allow. A flexible bundle shows no cart action:
+    its items are picked on the product page (INCIDENT-15942, #123)."""
     env = make_env(root)
     template = env.get_template("components/products/product-card.jinja")
     cases = {
@@ -443,6 +444,7 @@ def p12_card(root):
             images=media(1), quantity=0, in_stock=False, can_be_preordered=True,
             effective_preorder_campaign=Data({"id": "c1"}),
         ),
+        "dynamic-bundle": product(images=media(1), product_class="dynamic_bundle"),
     }
     problems = []
     for name, item in cases.items():
@@ -456,6 +458,17 @@ def p12_card(root):
         quick = page.with_attr("data-open-quick-view")
         notify = page.with_attr("data-notify-me-trigger")
         actions = len(add) + len(quick) + len(notify)
+        if item["product_class"] == "dynamic_bundle":
+            # The bundle's items are picked on the product page; adding it from the card sends an
+            # empty bundle the cart refuses (ER033), so the card must not offer a cart action.
+            if actions:
+                problems.append(f"{name}: dynamic bundle card carries {actions} cart action(s) "
+                                f"(add={len(add)} quick={len(quick)} notify={len(notify)})")
+            if "Select options" not in page.visible_text():
+                problems.append(f"{name}: dynamic bundle card does not say Select options")
+            if "/" + item["slug"] not in [a.get("href") for a in page.with_attr("href")]:
+                problems.append(f"{name}: dynamic bundle card does not link to the product page")
+            continue
         out_of_stock = (
             item["is_infinite"] is False
             and (item["quantity"] or 0) <= 0

@@ -77,7 +77,7 @@ Every module of the group, and how it is proven here.
 | `templates/product.jinja` | `product-pdp` (renders, one buy box, sticky bar, gallery), `product-variants` (buy box follows the variant) | verified |
 | `templates/reviews.jinja` | `product-reviews` | **finding**: renders review cards but never loads `js/time-ago.js`, so dates stay raw |
 | `templates/questions.jinja` | `product-questions` (list, form, anonymity, no POST) | verified |
-| `components/products/product-card.jinja` | `product-bundle-offers` (badge), `product-notify-me` (card trigger), `product-quick-view` (`data-open-quick-view` card) | verified |
+| `components/products/product-card.jinja` | `product-bundle-offers` (badge), `product-notify-me` (card trigger), `product-quick-view` (`data-open-quick-view` card), and `formal-product` P12 (a flexible bundle's card carries no cart action and links to the product page to pick its items, INCIDENT-15942: its case `dynamic-bundle` fails when the branch is removed, `mutants/dynamic-bundle-adds-to-cart.patch`) | verified |
 | `components/products/product-gallery.jinja` | `product-gallery` (thumbs, arrows, lightbox data, media srcs) | verified |
 | `components/products/product-reviews.jinja` | `product-reviews` (PDP block converts its stamps) | verified |
 | `components/products/review-card.jinja` | `product-reviews` (one card per review, raw date in `data-time-ago-date`) | verified |
