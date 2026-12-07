@@ -24,14 +24,17 @@
         id="products-content"
         class="flex flex-col gap-6 transition-opacity duration-200"
       >
-        <h2 class="text-foreground text-xl md:text-2xl font-semibold tracking-tight">
+        <h1 class="text-foreground text-xl md:text-2xl font-semibold tracking-tight">
           {{  (brand.display_name or brand.name) | trim  | upper }}
           {% if products.count %}
             <span class="text-muted">
               ({%- if products.count == 1 %}{{ _("1 product") }}{% else %}{{ _("%(count)s products") % {'count': products.count} }}{% endif -%})
             </span>
           {% endif %}
-        </h2>
+        </h1>
+        {% if brand.description %}
+          <p class="text-foreground text-sm md:text-base">{{ brand.description }}</p>
+        {% endif %}
 
         {# Products Header with Filters #}
         {% if products and products.results %}

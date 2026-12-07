@@ -85,7 +85,7 @@ under filter B's URL. TLC finds the 3-step trace `Apply(A) → Apply(B) → Comp
 (`/statechart` reads it as a chart); two clicks in a filter drawer on a slow connection are
 enough.
 
-**F5 — a zero-result filter removes the drawer that could undo it.** `brand.jinja:38` and
+**F5 — a zero-result filter removes the drawer that could undo it.** `brand.jinja:41` and
 `category.jinja:62` render `components/products/products-header.jinja` only
 `{% if products and products.results %}`. Filter a brand page down to nothing and the whole
 header — filters, sort, drawer — is replaced by "No products found in this brand"; the AJAX
@@ -157,7 +157,7 @@ chart when the model passes.
 | `hero-h1-image` | `components/categories/category-hero.jinja`: `{% if title %}` h1 guard, `{% if image %}` block |
 | `carousel-scope` | `components/categories/subcategories-carousel.jinja`: root `data-subcategories-carousel`, `{% if subcategories %}`, the `<style>` block, slide loop |
 | `listing-grid` | `templates/products.jinja` (grid, empty state), `templates/brand.jinja`, `templates/category.jinja`, `templates/brands.jinja`, `templates/categories.jinja`, `components/products/products-header.jinja` (count line) |
-| `filter-recovery` | `templates/brand.jinja:38`, `templates/category.jinja:62`, `templates/products.jinja:28` (the header include) |
+| `filter-recovery` | `templates/brand.jinja:41`, `templates/category.jinja:62`, `templates/products.jinja:28` (the header include) |
 | `search-escape` | `assets/js/features/search.js`: `showResults` (l.154-184), `renderPrice`, `renderRating`, `escapeHtml` |
 | `price-slider-order` | `assets/js/features/price-slider.js`: `initPriceSliders` (l.9-114, start pair l.33-34), `syncFromInputs` (l.78-99), `formatNumber`/`unformatNumber` |
 | `filter-url-roundtrip` | `assets/js/features/product-filter.js`: `buildCleanUrl` (l.44-53) |
