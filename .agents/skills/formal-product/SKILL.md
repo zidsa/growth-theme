@@ -55,7 +55,7 @@ properties run four at a time.
 | P9 | A PDP renders one buy box whose visible actions match what can be sold (in-stock block hidden iff `can_buy`, one add-to-cart form), and one gallery whose zoom targets are exactly the image media in order, each resized (`templates/product.jinja`, `components/products/product-gallery.jinja`, `sticky-product-actions.jinja`). | The page offers to sell something it cannot ship, or the zoom service answers with a thumbnail. | Plain Jinja2: 5 generated products (simple, options, out of stock, preorder, no media). |
 | P10 | The reviews page renders every rating distribution without dividing by zero, keeps each bar inside 0–100%, lists exactly the reviews it was given, and loads the script that fills its relative dates (`templates/reviews.jinja`, `components/products/product-reviews.jinja`, `review-card.jinja`). | A product with no ratings 500s; a 130% bar misstates the shop's reputation; readers get raw `2026-01-27 21:19:21`. | Plain Jinja2: 4 distributions including `total_count: 0`. |
 | P11 | An anonymous question never publishes the asker's name, and every answer stays under its own question (`templates/questions.jinja`, `components/products/product-questions.jinja`). | A shopper who asked anonymously is named on the storefront. | Plain Jinja2: mixed anonymous/named fixtures with and without answers. |
-| P12 | A product card shows exactly one cart action, and it is the one the product's stock and options allow (`components/products/product-card.jinja`). | A card offers Add to cart for a sold-out product, or two competing buttons send the shopper in circles. | Plain Jinja2: 5 products (simple, options, fields, sold out, preorder). |
+| P12 | A product card shows exactly one cart action, and it is the one the product's stock and options allow; a flexible bundle shows no cart action and sends the shopper to the product page to pick its items (`components/products/product-card.jinja`). | A card offers Add to cart for a sold-out product, or two competing buttons send the shopper in circles; a bundle card adds an empty bundle the cart refuses (ER033, INCIDENT-15942). | Plain Jinja2: 6 products (simple, options, fields, sold out, preorder, dynamic bundle). |
 | P13 | A card's bundle badge names exactly one offer that the API returned, and re-rendering never duplicates or drops badges (`assets/js/features/bundle-offers.js`). | A promo label that says two things (or a stale one) is a pricing complaint waiting to happen. | Playwright on the listing: reads the API payload, then calls `reload()` and compares. |
 
 ## Current findings
@@ -171,10 +171,12 @@ theme does with the selection.
 - When you intend to change behaviour, change the property's expectation in the
   same commit (`EXPECTED` in `props/dom_states.py`, the `expected` column in
   `props/render_contracts.py`) and say why in the commit message.
-- `mutants/` holds three realistic breaks, each caught when applied to a scratch copy:
+- `mutants/` holds four realistic breaks, each caught when applied to a scratch copy:
   `gallery-arrows-swapped.patch` (P2: prev/next disabled states crossed),
   `questions-leak-anonymous.patch` (P11: anonymous asker's name printed),
-  `time-ago-round.patch` (P1: `Math.floor` → `Math.round`). To repeat:
+  `time-ago-round.patch` (P1: `Math.floor` → `Math.round`),
+  `dynamic-bundle-adds-to-cart.patch` (P12: the bundle card's branch removed, so a bundle adds to
+  cart with no items picked — INCIDENT-15942). To repeat:
   create a throwaway worktree (`wt-add.sh`) or copy with
   `rsync -a --exclude node_modules --exclude .git <repo>/ $SCRATCH/copy/`, run
   `npm ci` in it (its own deps; never symlink another checkout's `node_modules`),
