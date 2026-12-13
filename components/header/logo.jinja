@@ -6,7 +6,8 @@
   <img
     width="106"
     height="44"
-    src="{{ image_url(settings.logo_desktop | default(settings.logo_mobile) | default(store.logo), w=212, q=90, f='auto') }}"
+    src="{{ image_url(settings.logo_desktop | default(settings.logo_mobile) | default(store.logo), w=220, q=90, f='auto') }}"
+    srcset="{{ image_url(settings.logo_desktop | default(settings.logo_mobile) | default(store.logo), w=220, q=90, f='auto') }} 1x, {{ image_url(settings.logo_desktop | default(settings.logo_mobile) | default(store.logo), w=440, q=90, f='auto') }} 2x, {{ image_url(settings.logo_desktop | default(settings.logo_mobile) | default(store.logo), w=660, q=90, f='auto') }} 3x"
     class="absolute md:relative md:top-auto left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0 -translate-y-1/2 md:translate-y-0 max-h-[44px] md:max-h-[66px] w-auto object-contain {% if settings.logo_mobile %} hidden md:block {% endif %}"
     alt="{{ store.name }}"
   />
@@ -15,7 +16,8 @@
   <img
     width="106"
     height="44"
-    src="{{ image_url(settings.logo_mobile | default(settings.logo_desktop) | default(store.logo), w=212, q=90, f='auto') }}"
+    src="{{ image_url(settings.logo_mobile | default(settings.logo_desktop) | default(store.logo), w=220, q=90, f='auto') }}"
+    srcset="{{ image_url(settings.logo_mobile | default(settings.logo_desktop) | default(store.logo), w=220, q=90, f='auto') }} 1x, {{ image_url(settings.logo_mobile | default(settings.logo_desktop) | default(store.logo), w=440, q=90, f='auto') }} 2x, {{ image_url(settings.logo_mobile | default(settings.logo_desktop) | default(store.logo), w=660, q=90, f='auto') }} 3x"
     class="absolute md:relative md:top-auto left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0 -translate-y-1/2 md:translate-y-0 h-[44px] w-auto object-contain {% if settings.logo_desktop %} block md:hidden {% endif %}"
     alt="{{ store.name }}"
   />
@@ -24,7 +26,8 @@
   <img
     width="106"
     height="44"
-    src="{{ image_url(store.logo, w=212, q=90, f='auto') }}"
+    src="{{ image_url(store.logo, w=220, q=90, f='auto') }}"
+    srcset="{{ image_url(store.logo, w=220, q=90, f='auto') }} 1x, {{ image_url(store.logo, w=440, q=90, f='auto') }} 2x, {{ image_url(store.logo, w=660, q=90, f='auto') }} 3x"
     alt="{{ store.name }}"
     class="absolute md:relative md:top-auto left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0 -translate-y-1/2 md:translate-y-0 max-h-[44px] md:max-h-[66px] w-auto object-contain"
   />
