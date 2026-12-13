@@ -10,7 +10,7 @@ from test_inquiry_728_oos_markup import make_env
 
 PHONE_DPR = 3
 LOGO_HEIGHT_CSS = 44
-LOGO_ASPECT = 800 / 320  # moshatat.zid.store [3295761] logo file
+LOGO_ASPECT = 800 / 320  # 5:2 logo file from the reported store
 
 
 def image_url(src, w=None, q=None, f=None):
