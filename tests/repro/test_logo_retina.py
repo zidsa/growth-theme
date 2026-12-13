@@ -1,4 +1,4 @@
-"""Store logo (header and footer) stays sharp on a 3x phone.
+"""Store logo (header, footer and logo-social section) stays sharp on a 3x phone.
 
 Run: uv run --with jinja2 --with pytest python -m pytest tests/repro/test_logo_retina.py -q
 """
@@ -22,6 +22,8 @@ CASES = {
     "header-store-logo": ("components/header/logo.jinja", {}),
     "footer-desktop-and-mobile": ("footer.jinja", {"logo_logo_desktop": "logo.png", "logo_logo_mobile": "logo.png"}),
     "footer-store-logo": ("footer.jinja", {}),
+    "logo-social-desktop-and-mobile": ("sections/logo-social.jinja", {"logo_logo_desktop": "logo.png", "logo_logo_mobile": "logo.png"}),
+    "logo-social-store-logo": ("sections/logo-social.jinja", {}),
 }
 
 
