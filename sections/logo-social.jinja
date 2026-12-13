@@ -14,14 +14,16 @@
         <img
           width="106"
           height="44"
-          src="{{ image_url(settings.logo_logo_desktop or settings.logo_logo_mobile or store.logo, w=212, q=90, f='auto') }}"
+          src="{{ image_url(settings.logo_logo_desktop or settings.logo_logo_mobile or store.logo, w=220, q=90, f='auto') }}"
+          srcset="{{ image_url(settings.logo_logo_desktop or settings.logo_logo_mobile or store.logo, w=220, q=90, f='auto') }} 1x, {{ image_url(settings.logo_logo_desktop or settings.logo_logo_mobile or store.logo, w=440, q=90, f='auto') }} 2x, {{ image_url(settings.logo_logo_desktop or settings.logo_logo_mobile or store.logo, w=660, q=90, f='auto') }} 3x"
           class="hidden md:block"
           alt="{{ store.name }}"
         />
         <img
           width="106"
           height="44"
-          src="{{ image_url(settings.logo_logo_mobile or settings.logo_logo_desktop or store.logo, w=212, q=90, f='auto') }}"
+          src="{{ image_url(settings.logo_logo_mobile or settings.logo_logo_desktop or store.logo, w=220, q=90, f='auto') }}"
+          srcset="{{ image_url(settings.logo_logo_mobile or settings.logo_logo_desktop or store.logo, w=220, q=90, f='auto') }} 1x, {{ image_url(settings.logo_logo_mobile or settings.logo_logo_desktop or store.logo, w=440, q=90, f='auto') }} 2x, {{ image_url(settings.logo_logo_mobile or settings.logo_logo_desktop or store.logo, w=660, q=90, f='auto') }} 3x"
           class="block md:hidden"
           alt="{{ store.name }}"
         />
@@ -29,7 +31,8 @@
         <img
           width="106"
           height="44"
-          src="{{ image_url(store.logo, w=212, q=90, f='auto') }}"
+          src="{{ image_url(store.logo, w=220, q=90, f='auto') }}"
+          srcset="{{ image_url(store.logo, w=220, q=90, f='auto') }} 1x, {{ image_url(store.logo, w=440, q=90, f='auto') }} 2x, {{ image_url(store.logo, w=660, q=90, f='auto') }} 3x"
           alt="{{ store.name }}"
         />
       {% else %}
