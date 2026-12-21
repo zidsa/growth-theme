@@ -58,10 +58,10 @@ Each: promise, harm if broken, tool and why.
 
 ## Current findings (recorded in `expected.txt`, `check.sh` exits 0 while they reproduce)
 
-- **P1** (`finding 265`): vitrin renders `.jinja` with `select_autoescape()` (`sdk/jinja.py`), which
+- **P1** (`finding 262`): vitrin renders `.jinja` with `select_autoescape()` (`sdk/jinja.py`), which
   does not cover `.jinja`, and the sections print merchant text with plain `{{ }}`. Every hostile
   payload in a section text/url/image field, a list-item field, a category/product name, the store
-  name or a contact handle adds an element, an `on*` attribute or a `<script>` (265 field x payload
+  name or a contact handle adds an element, an `on*` attribute or a `<script>` (262 field x payload
   violations; the first are printed). The content is merchant-authored (theme editor, catalog),
   so it runs on the merchant's own storefront. Evidence: `verify-home-sections` journeys `hero`,
   `call-to-action`, `categories`, `benefits`, `testimonials`, `video`, `logo-social` fail their
@@ -127,7 +127,7 @@ Needs `uv` (Jinja2 fetched on demand) and `node`. Properties and recorded outcom
 
 Mutation proof (`mutants/*.patch`, applied to a scratch copy only; transcripts in
 `<proof>/formal-home-sections/break.txt`):
-`hero-heading-escaped` (adds `| e` to the hero h1) -> P1 CHANGED (finding 265 -> 262); `countdown-negative-window` -> P6 CHANGED;
+`hero-heading-escaped` (adds `| e` to the hero h1) -> P1 CHANGED (finding 262 -> 259); `countdown-negative-window` -> P6 CHANGED;
 `carousel-dots-single-slide` -> P3b CHANGED; `gallery-count-off-by-one` -> P3c CHANGED.
 `pass.txt` / `pass-after.txt`: unmodified worktree, exit 0.
 
