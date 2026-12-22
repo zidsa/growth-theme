@@ -317,7 +317,10 @@ def cart_badge(page, base, out, checks):
         checks["cart_manager"] = page.evaluate("() => typeof window.cartManager")
 
         conds = {
-            "badge_before_counts_pieces": bool(checks["badge_before"]) and checks["badge_before"]["text"] == "3" and checks["pieces_before"] == 3,
+            # store offers can add lines, so compare to the API's piece sum, which must exceed its line count
+            "badge_before_counts_pieces": bool(checks["badge_before"])
+            and checks["badge_before"]["text"] == str(checks["pieces_before"])
+            and checks["pieces_before"] > (checks["api_before"] or 0),
             "one_line_left": checks["lines_after"] == 1,
             "api_count_one": checks["api_after"] == 1,
             "badge_rendered": bool(checks["badge_after"]),
