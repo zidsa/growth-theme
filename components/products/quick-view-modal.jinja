@@ -1,9 +1,11 @@
 {# Quick View Modal - Fetches product page and injects content #}
+{# Opened non-modally (quick-view.js): z-index above the store WhatsApp button (99999), below Kit menus (1000300). #}
 <el-dialog id="quick-view-dialog">
   <dialog
     id="product-quick-view-modal"
     aria-labelledby="quick-view-title"
-    class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
+    aria-modal="true"
+    class="fixed inset-0 z-[100000] size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
     data-error-message="{{ _('Failed to load product. Please try again.') }}"
     data-go-to-product="{{ _('Go to product page') }}"
     data-location-selection-enabled="{{ 'true' if safeget(store, 'settings.zones.selection_enabled', false) else 'false' }}"

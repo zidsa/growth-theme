@@ -15,17 +15,30 @@
         data-items-count="{{ item_count }}"
       >
         {% for item in settings.gallery %}
+          {% set big_tile = item_count in [1, 2, 4] or (loop.first and item_count in [3, 5]) %}
+          {% set phone_size = 'calc(100vw - 32px)' if big_tile else 'calc((100vw - 48px) / 2)' %}
+          {% set desktop_size = '(min-width: 1568px) 1440px, calc(100vw - 128px)' if item_count == 3 and loop.first else '(min-width: 1568px) 712px, calc((100vw - 144px) / 2)' if item_count == 3 or big_tile else '(min-width: 1568px) 348px, calc((100vw - 176px) / 4)' %}
           <div class="group relative overflow-hidden rounded">
             <div class="media-wrap">
               <picture>
                 {% if item.src_mobile %}
                   <source
                     media="(max-width: 767px)"
-                    srcset="{{ image_url(item.src_mobile, w=400, q=80, f='auto') }}"
+                    srcset="
+                      {{ image_url(item.src_mobile, w=400, q=80, f='auto') | e }}  400w,
+                      {{ image_url(item.src_mobile, w=800, q=80, f='auto') | e }}  800w,
+                      {{ image_url(item.src_mobile, w=1200, q=80, f='auto') | e }} 1200w
+                    "
+                    sizes="{{ phone_size }}"
                   />
                 {% endif %}
                 <img
                   src="{{ image_url(item.src, w=800, q=85, f='auto') }}"
+                  srcset="
+                    {{ image_url(item.src, w=800, q=85, f='auto') | e }}  800w,
+                    {{ image_url(item.src, w=1600, q=85, f='auto') | e }} 1600w
+                  "
+                  sizes="(max-width: 767px) {{ phone_size }}, {{ desktop_size }}"
                   alt="{{ item.alt }}"
                   class="h-full w-full object-cover"
                   {% if is_lazy or not loop.first %}loading="lazy"{% endif %}

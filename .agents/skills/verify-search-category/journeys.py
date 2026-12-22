@@ -575,7 +575,7 @@ def brands(page, base, out, checks):
     page.goto(base + "/brands/thumbsup", wait_until="load")
     page.wait_for_timeout(300)
     checks["brand_url"] = page.url
-    checks["brand_heading"] = page.evaluate("() => document.querySelector('#products-content h2')?.textContent.replace(/\\s+/g, ' ').trim()")
+    checks["brand_heading"] = page.evaluate("() => document.querySelector('#products-content h1')?.textContent.replace(/\\s+/g, ' ').trim()")
     checks["brand_cards"] = len(_cards(page))
     checks["brand_breadcrumb"] = page.evaluate(
         """() => [...document.querySelectorAll('nav[aria-label="breadcrumb"] li')]
@@ -599,7 +599,7 @@ def brands(page, base, out, checks):
         checks["cards_page1"] == len(checks["api_page1"])
         and checks["slugs_page1"] == checks["api_page1"]
         and checks["names_match"]
-        and checks["cards_page2"] == checks["api_remaining"]
+        and checks["cards_page2"] == min(checks["api_remaining"], checks["cards_page1"])
         and checks["brand_cards"] == 5
         and "THUMBSUP" in (checks["brand_heading"] or "")
         and "thumbsup" in checks["brand_breadcrumb"]

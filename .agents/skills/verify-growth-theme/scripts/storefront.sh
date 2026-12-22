@@ -20,9 +20,15 @@ ASSET_URL="http://127.0.0.1:$ASSET_PORT"
 # Own venv per run dir, so the vitrin checkout's .venv is never rebuilt or reused.
 export UV_PROJECT_ENVIRONMENT="$STATE/venv"
 # Apple Silicon: vitrin's .python-version can resolve to an x86_64 (Rosetta) Python,
-# whose venv then fails to load arm64 wheels. Pin a native interpreter.
+# whose venv then fails to load arm64 wheels. Pin a native interpreter, and one
+# WITHOUT free-threading: the bare 3.14 alias now resolves to a 3.14t build, which
+# has no orjson wheel and no stable ABI, so `uv sync` dies building it.
 if [[ $(uname -s) == Darwin && $(uname -m) == arm64 && -z ${UV_PYTHON:-} ]]; then
-  export UV_PYTHON="cpython-3.14-macos-aarch64-none"
+  # uv lists newest first; the +freethreaded names never match this pattern.
+  PIN=$(uv python list --only-installed --no-config 2>/dev/null \
+        | awk '$1 ~ /^cpython-3\.14\.[0-9]+-macos-aarch64-none$/ {print $1; exit}')
+  export UV_PYTHON="${PIN:-cpython-3.14.9-macos-aarch64-none}"
+  unset PIN
 fi
 
 alive() { [[ -f $1 ]] && kill -0 "$(cat "$1")" 2>/dev/null; }

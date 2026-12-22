@@ -297,6 +297,20 @@ class QuickViewManager {
     content.appendChild(container);
   }
 
+  // innerHTML never runs scripts, so re-create the custom choice Kit mount script after each container.
+  mountCustomChoiceKits(content) {
+    content.querySelectorAll('[id^="custom-choice-"]').forEach((container) => {
+      const script = container.nextElementSibling;
+      if (script?.tagName !== "SCRIPT") return;
+
+      window.__vitrinInitializedContainers?.delete(container.id);
+      const fresh = document.createElement("script");
+      for (const { name, value } of script.attributes) fresh.setAttribute(name, value);
+      fresh.textContent = script.textContent;
+      script.replaceWith(fresh);
+    });
+  }
+
   dispatchContentLoaded() {
     window.dispatchEvent(new CustomEvent("content:loaded"));
   }
@@ -321,6 +335,7 @@ class QuickViewManager {
       await this.loadSdkScript();
 
       content.innerHTML = cachedData.html;
+      this.mountCustomChoiceKits(content);
       productLink.href = baseUrl;
       this.setModalState(elements, "content");
       dialog.show();
@@ -360,6 +375,7 @@ class QuickViewManager {
       this.cacheSet(baseUrl, sectionHtml, productObj);
 
       content.innerHTML = sectionHtml;
+      this.mountCustomChoiceKits(content);
       productLink.href = baseUrl;
       this.setModalState(elements, "content");
 
@@ -398,9 +414,12 @@ class QuickViewManager {
     window.addEventListener("cart-updated", this.handleCartUpdated);
   }
 
-  setupDialogCloseListener() {
+  setupDialog() {
     const modal = document.getElementById(ELEMENTS.modal);
-    if (modal) modal.addEventListener("close", this.handleDialogClose);
+    if (!modal) return;
+    modal.addEventListener("close", this.handleDialogClose);
+    // Kit dropdown menus open on <body>, which can never paint above a modal (top layer) dialog.
+    modal.showModal = modal.show;
   }
 
   handleCartUpdated() {
@@ -414,7 +433,7 @@ class QuickViewManager {
   init() {
     this.setupPrefetchListeners();
     this.setupCartListener();
-    this.setupDialogCloseListener();
+    this.setupDialog();
   }
 
   destroy() {

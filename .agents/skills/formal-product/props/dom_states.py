@@ -44,12 +44,19 @@ EXPECTED = {
 # ── store data ───────────────────────────────────────────────────────────────
 
 
-def api(base, path):
+def api_status(base, path):
+    """(status, body) for a storefront API path; status 0 when it could not be read."""
     try:
         with urllib.request.urlopen(base + path, timeout=20) as response:
-            return json.load(response)
+            return response.status, json.load(response)
+    except urllib.error.HTTPError as exc:
+        return exc.code, {}
     except (urllib.error.URLError, TimeoutError, ValueError):
-        return {}
+        return 0, {}
+
+
+def api(base, path):
+    return api_status(base, path)[1]
 
 
 def products(base, availability="in_stock"):
@@ -140,12 +147,26 @@ def wait_variant(page, action, before_id=None, timeout=25000, quiet_ms=600):
 # ── P2 ───────────────────────────────────────────────────────────────────────
 
 
+def click_control(page, selector, index=None):
+    """Click the control itself, not whatever sits on top of it at that scroll point.
+
+    Playwright's force-click aims at the element's box centre, and the thumbnail
+    strip sits below the fold, so scrolling to a thumb moves the carousel under the
+    sticky header: a forced click on the prev arrow landed on the header logo and
+    left the PDP. The property is about the carousel's state after a click, so the
+    click must reach the control; the DOM click does that, and a disabled arrow
+    still ignores it.
+    """
+    locator = page.locator(selector) if index is None else page.locator(selector).nth(index)
+    locator.evaluate("el => el.click()")
+
+
 def p2_gallery(page, base):
     """From any state reachable by two clicks, the highlighted thumbnail is the
     slide on screen, the index stays inside the strip, and the arrows match the ends."""
     product = pick_pdp(page, base, lambda p: slides(p) >= 3, lambda p: len(p.get("images") or []) >= 3)
     if not product:
-        return "FAIL", "no product with three gallery images"
+        return "not judged", "no product on this store with three gallery slides"
     n = slides(page)
     symbols = ["next", "prev"] + [f"thumb{i}" for i in range(min(3, n))]
     sequences = [[]] + [[a] for a in symbols] + [[a, b] for a in symbols for b in symbols]
@@ -154,21 +175,17 @@ def p2_gallery(page, base):
 
     def click(symbol):
         if symbol in ("next", "prev"):
-            button = page.locator(f".product-gallery__{symbol}")
-            if button.is_disabled():
+            if page.locator(f".product-gallery__{symbol}").is_disabled():
                 return  # a shopper cannot press a disabled arrow either
-            button.click(timeout=8000, force=True)
+            click_control(page, f".product-gallery__{symbol}")
         else:
-            # The thumbnail strip animates to the active slide, so skip the
-            # stability wait; the click still lands on the real element.
-            page.locator(".product-gallery-thumbs__slide").nth(int(symbol[5:])).click(
-                timeout=8000, force=True
-            )
+            click_control(page, ".product-gallery-thumbs__slide", int(symbol[5:]))
 
     def state():
         return page.evaluate(
             """() => {
               const gallery = document.querySelector('.product-gallery');
+              if (!gallery) return {missing: true, url: location.href};
               const box = gallery.getBoundingClientRect();
               const items = [...document.querySelectorAll('.product-gallery__slide')];
               let visible = -1, overlap = 0;
@@ -202,12 +219,14 @@ def p2_gallery(page, base):
         while time.time() < deadline:
             page.wait_for_timeout(80)
             last = state()
+            if last.get("missing"):
+                return last
             if last["visible"] == last["active"] and last["overlap"] >= last["width"] * 0.95:
                 return last
         return last
 
     for sequence in sequences:
-        page.locator(".product-gallery-thumbs__slide").nth(0).click(force=True)
+        click_control(page, ".product-gallery-thumbs__slide", 0)
         stable_state(900)
         for symbol in sequence:
             click(symbol)
@@ -217,6 +236,8 @@ def p2_gallery(page, base):
         got = stable_state()
         checked += 1
         label = "->".join(sequence) or "start"
+        if got.get("missing"):
+            return "FAIL", f"{label}: the gallery left the page ({got['url']})"
         if got["slides"] != n:
             problems.append(f"{label}: {got['slides']} slides for {n}")
         if not 0 <= got["active"] < n:
@@ -709,8 +730,15 @@ def p13_bundle_badges(page, base):
     ids = [b["id"] for b in first][:20]
     if not ids:
         return "FAIL", "listing renders no bundle badge placeholder"
-    payload = api(base, "/api/v1/products/bundle-offers?" + "&".join(f"product_ids={i}" for i in ids)).get("payload") or []
+    status, body = api_status(base, "/api/v1/products/bundle-offers?" + "&".join(f"product_ids={i}" for i in ids))
+    payload = (body or {}).get("payload") or []
     names = {offer["name"] for offer in payload if offer.get("product_ids")}
+    if status != 200:
+        # A storefront started without VITRIN_API_TOKEN answers 401 here and the
+        # page's own fetch fails the same way; nothing can be judged.
+        return "not judged", f"the offers API answered {status or 'no response'} for the {len(ids)} listed cards"
+    if not names:
+        return "not judged", f"no bundle offer on this store for the {len(ids)} listed cards"
     filled = [b for b in first if b["filled"]]
     problems = []
     if not filled:
@@ -797,6 +825,10 @@ def main():
         _name, verdict, detail = results[pid]
         if verdict == expected:
             print(f"{'FINDING' if verdict == 'finding' else 'PASS'} {pid} {name} :: {detail}")
+        elif verdict == "not judged":
+            # The store cannot answer this property today (no bundle offer, no
+            # three-slide product, an API without a token). Say so; never a pass.
+            print(f"SKIP {pid} {name} :: not judged :: {detail}")
         else:
             changed += 1
             print(f"CHANGED {pid} {name} :: expected {expected}, got {verdict} :: {detail}")

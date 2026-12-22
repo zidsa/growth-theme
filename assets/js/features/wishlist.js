@@ -123,10 +123,7 @@ class WishlistManager {
   }
 
   async addToWishlist(productId) {
-    const button = this.getButton(productId);
-    if (!button) return;
-
-    this.setButtonState(button, "loading");
+    this.setProductState(productId, "loading");
 
     try {
       const response = await window.zid.account.addToWishlists(
@@ -136,25 +133,22 @@ class WishlistManager {
 
       if (response) {
         this.wishlistProductIds.add(productId);
-        this.setButtonState(button, "filled");
+        this.setProductState(productId, "filled");
       }
     } catch (error) {
-      this.setButtonState(button, "empty");
+      this.setProductState(productId, "empty");
     }
   }
 
   async removeFromWishlist(productId) {
-    const button = this.getButton(productId);
-    if (!button) return;
-
-    this.setButtonState(button, "loading");
+    this.setProductState(productId, "loading");
 
     try {
       await window.zid.account.removeFromWishlist(productId, { showErrorNotification: true });
       this.wishlistProductIds.delete(productId);
-      this.setButtonState(button, "empty");
+      this.setProductState(productId, "empty");
     } catch (error) {
-      this.setButtonState(button, "filled");
+      this.setProductState(productId, "filled");
     }
   }
 
@@ -196,8 +190,10 @@ class WishlistManager {
     }
   }
 
-  getButton(productId) {
-    return document.querySelector(`[data-wishlist-btn][data-product-id="${productId}"]`);
+  setProductState(productId, state) {
+    document
+      .querySelectorAll(`[data-wishlist-btn][data-product-id="${productId}"]`)
+      .forEach((button) => this.setButtonState(button, state));
   }
 
   redirectToLogin() {

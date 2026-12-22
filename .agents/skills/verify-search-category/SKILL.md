@@ -49,7 +49,7 @@ passes. Journeys live in `journeys.py` next to this file.
 | `search-category-sort` | On a filtered brand page picks "Price, high to low". | `sort_by=price&order=desc`, the label changes, the attribute filter survives, no reload, and the first five cards' order equals the API's order. |
 | `search-category-search` | Opens the header search, types `منتج`, follows "Search for 'منتج'". | ≤ 8 result cards with `/products/` links, the all-link href is `/products?q=منتج`, and that page's header total equals the API count for `q`. |
 | `search-category-categories` | Opens the categories index and clicks a subcategory slide. | 500 cards = API categories; 33 carousels = parents with children, ids unique; one `<h1>`; 12 sampled cards link to their own id+slug; the child page's `<h1>` and breadcrumb name the parent and the child. |
-| `search-category-brands` | Opens the brands index, pages to 2, opens the `thumbsup` card, then opens one of its products. | 24 cards matching the API's first page in order and label; page 2 = the 7 remaining; the brand page shows "THUMBSUP (5 products)" with 5 cards and a Brands > thumbsup breadcrumb; the product page links back to `/brands/thumbsup` with the brand name. |
+| `search-category-brands` | Opens the brands index, pages to 2, opens the `thumbsup` card, then opens one of its products. | 24 cards matching the API's first page in order and label; page 2 = the remainder, capped at one page of 24; the brand page shows "THUMBSUP (5 products)" with 5 cards and a Brands > thumbsup breadcrumb; the product page links back to `/brands/thumbsup` with the brand name. |
 
 Both failures are real defects recorded in `formal-search-category` (F3, F5), not journey
 bugs — do not loosen them. Everything else passes.
@@ -59,8 +59,8 @@ bugs — do not loosen them. Everything else passes.
 | Module | Driven by |
 |---|---|
 | `templates/products.jinja` | `search-category-products` (grid, count line, paging), `search-category-per-page`, `search-category-filter-price` (grid + count after an AJAX filter), `search-category-search` (the `/products?q=` landing page) |
-| `templates/brand.jinja` | `search-category-brands` (heading, 5 cards, breadcrumb), `search-category-filter-attribute`, `search-category-sort` |
-| `templates/brands.jinja` | `search-category-brands` (24 cards = API order, page 2 = remainder) |
+| `templates/brand.jinja` | `search-category-brands` (heading, 5 cards, breadcrumb), `search-category-filter-attribute`, `search-category-sort`; `tests/repro/test_inquiry_1051_brand_h1.py` (one `<h1>` with the name, the description under it, no empty `<p>`) |
+| `templates/brands.jinja` | `search-category-brands` (24 cards = API order, page 2 = remainder capped at 24) |
 | `templates/categories.jinja` | `search-category-categories` (500 cards, 33 carousels, hero h1) |
 | `templates/category.jinja` | `search-category-categories` (the slide click lands on a real category page: hero h1, breadcrumb, carousel). Its product grid cannot be driven here: **no category on store 1 has products** (the API reports `products_count: 0` for all 500), so the page only ever renders the empty state. The grid/empty-state logic is covered by `formal-search-category`'s `listing-grid` over rendered templates. |
 | `components/categories/category-card.jinja` | `search-category-categories` (500 cards, first 12 checked against the API's id+slug+name) |
@@ -73,8 +73,8 @@ bugs — do not loosen them. Everything else passes.
 | `assets/js/features/price-slider.js` | `search-category-filter-price` (typing 100/500 moves the handles and applies). Bounds/ordering over every URL pair: `formal-search-category` `price-slider-order`. |
 | `assets/js/features/product-filter.js` | `search-category-filter-attribute`, `-filter-price`, `-filter-price-clear`, `-filter-zero`, `-sort`, `-per-page`. URL building and chip removal: `formal-search-category` `filter-url-roundtrip`, `filter-remove-semantics`, `filter-form-url`, `filter-request-order`. |
 
-The repo's own Playwright specs (`tests/*.spec.js`) and the Jinja repro tests (`tests/repro/`)
-do not touch these pages, so they add nothing here.
+The repo's own Playwright specs (`tests/*.spec.js`) do not touch these pages. Of the Jinja repro
+tests (`tests/repro/`), only `test_inquiry_1051_brand_h1.py` does (the brand page heading).
 
 ## Recorded run
 

@@ -177,7 +177,6 @@ async function totalsRows() {
 }
 
 const DISCOUNT_CODES = ["discount", "products_discount", "coupon", "coupon_discount"];
-const COUPON_CODES = ["coupon", "coupon_discount"];
 
 function isDiscountish(total) {
   return DISCOUNT_CODES.includes(total.code);
@@ -222,15 +221,9 @@ async function discountLabels() {
       const owning = rows.filter((row) => row.includes(t.value_string));
       r.eq(`${label} ${t.code} rows`, owning.length, 1);
       if (owning.length !== 1) continue;
-      if (COUPON_CODES.includes(t.code)) {
-        r.ok(`${label} coupon label`, owning[0].includes(coupon.code), "coupon code not on the coupon row");
-      } else {
-        r.ok(`${label} ${t.code} label`, !owning[0].includes(coupon.code), "coupon code labels an automatic discount");
-        r.ok(`${label} ${t.code} title`, owning[0].includes(t.title), "automatic discount lost its title");
-      }
+      r.ok(`${label} ${t.code} title`, owning[0].includes(t.title), "discount lost its title");
     }
-    const hasCouponTotal = totals.some((t) => COUPON_CODES.includes(t.code));
-    r.eq(`${label} coupon code count`, html.split(coupon.code).length - 1, hasCouponTotal ? 1 : 0);
+    r.ok(`${label} coupon code`, !html.includes(coupon.code), "theme adds the coupon code beside a title");
     if (giftCard) r.eq(`${label} gift card rows`, html.split(giftCard.code).length - 1, 1);
   }
   return { name: "DiscountLabels", holds: r.failures.length === 0, detail: r.failures.slice(0, 3) };
@@ -828,10 +821,18 @@ function badges(count = 2) {
 
 async function badgeConsistency() {
   const r = new Recorder();
+  // The badge counts pieces (sum of line quantities), not lines: products_count
+  // and cart_items_quantity are the line count (INCIDENT-16071).
+  const line = (quantity) => ({ id: `l${quantity}`, quantity });
   const cases = [
+    [{ cart_items_quantity: 2, products_count: 2, products: [line(2), line(1)] }, "3"],
+    [{ products_count: 1, products: [line(5)] }, "5"],
+    [{ products_count: 3, products: [line(1), line(1), line(1)] }, "3"],
+    [{ products_count: 2, products: [line(2), { id: "bad", quantity: "x" }] }, "2"],
+    [{ cart_items_quantity: 0, products_count: 0, products: [] }, "0"],
+    // No products list at all: fall back to the API's own count, else 0.
     [{ cart_items_quantity: 4, products_count: 2 }, "4"],
     [{ products_count: 2 }, "2"],
-    [{ cart_items_quantity: 0, products_count: 0 }, "0"],
     [{}, "0"],
   ];
   for (const [cart, want] of cases) {
@@ -853,6 +854,70 @@ async function badgeConsistency() {
   window.zid = { cart: { get: () => Promise.reject(new Error("offline")) } };
   await mod.refreshBadge();
   r.eq("failed read keeps the badge", [els[0].textContent, els[0].hidden], ["7", false]);
+
+  // A passed cart with its lines is used as is; one without lines (an add/update
+  // response carrying only the line count) is replaced by a fresh cart read.
+  for (const [passed, fetchedCart, want, wantReads] of [
+    [{ products_count: 2, products: [line(2), line(1)] }, { products: [] }, "3", 0],
+    [{ products_count: 2 }, { products_count: 2, products: [line(2), line(1)] }, "3", 1],
+  ]) {
+    const els2 = badges(1);
+    installDom({ queryAll: (s) => (s === "[data-cart-badge]" ? els2 : []) });
+    const mod2 = await importPlain("assets/js/cart/badge.js", { root: ROOT });
+    let reads = 0;
+    window.zid = { cart: { get: () => (reads++, Promise.resolve(fetchedCart)) } };
+    await mod2.refreshBadge(passed);
+    r.eq(`badge(${JSON.stringify(passed)}) text`, els2[0].textContent, want);
+    r.eq(`badge(${JSON.stringify(passed)}) cart reads`, reads, wantReads);
+  }
+
+  // Coalescing: refreshes made while a read is in flight share one follow-up read,
+  // and the badge ends at the cart as of the last call. Bounded-exhaustive over
+  // bursts of 1..6 refreshes.
+  for (let burst = 1; burst <= 6; burst++) {
+    const els3 = badges(1);
+    installDom({ queryAll: (s) => (s === "[data-cart-badge]" ? els3 : []) });
+    const mod3 = await importPlain("assets/js/cart/badge.js", { root: ROOT });
+    let server = 0;
+    let reads = 0;
+    const pending = [];
+    window.zid = {
+      cart: {
+        get: () => {
+          reads++;
+          const snapshot = server; // the cart as of the request
+          return new Promise((res) => pending.push(() => res({ products: [line(snapshot)] })));
+        },
+      },
+    };
+    const calls = [];
+    for (let i = 1; i <= burst; i++) {
+      server = i; // each refresh follows a cart change
+      calls.push(mod3.refreshBadge());
+    }
+    while (pending.length) {
+      pending.shift()();
+      await settle();
+    }
+    await Promise.all(calls);
+    r.eq(`burst ${burst}: cart reads`, reads, Math.min(burst, 2));
+    r.eq(`burst ${burst}: badge ends at the last cart`, els3[0].textContent, String(burst));
+  }
+
+  // Ordering: a read that started before a newer cart was handed in never
+  // overwrites it, whichever finishes first.
+  {
+    const els4 = badges(1);
+    installDom({ queryAll: (s) => (s === "[data-cart-badge]" ? els4 : []) });
+    const mod4 = await importPlain("assets/js/cart/badge.js", { root: ROOT });
+    let release;
+    window.zid = { cart: { get: () => new Promise((res) => (release = () => res({ products: [line(1)] }))) } };
+    const slow = mod4.refreshBadge(); // stale read: cart had 1 piece
+    await mod4.refreshBadge({ products: [line(2), line(3)] }); // newer cart: 5 pieces
+    release();
+    await slow;
+    r.eq("stale read never overwrites a newer cart", els4[0].textContent, "5");
+  }
 
   return { name: "BadgeConsistency", holds: r.failures.length === 0, detail: r.failures.slice(0, 4) };
 }
@@ -885,7 +950,7 @@ function refreshDom({ badgeText = "2" } = {}) {
 
 async function installRealBadge() {
   window.__refreshBadge = (await importPlain("assets/js/cart/badge.js", { root: ROOT })).refreshBadge;
-  window.zid = { cart: { get: () => Promise.resolve({ products_count: 1 }) } };
+  window.zid = { cart: { get: () => Promise.resolve({ products_count: 1, products: [{ id: "a", quantity: 3 }] }) } };
 }
 
 async function badgeOnRefresh() {
@@ -923,17 +988,18 @@ async function badgeOnRefresh() {
   await refresh.refreshCartPage();
   await settle();
   const badge = document.querySelector("[data-cart-badge]");
-  r.eq("refreshCartPage leaves the badge at the fetched count", badge.textContent, "1");
+  r.eq("refreshCartPage leaves the badge at the fetched pieces", badge.textContent, "3");
 
   const dom = refreshDom({ badgeText: "2" });
   await installRealBadge();
   const controller = await loadController();
   controller.cartProductsHtmlChanged("<div>line</div>", {
     products_count: 1,
+    products: [{ id: "a", quantity: 4 }],
     totals: [{ code: "total", title: "Total", value_string: "10.00 SAR" }],
   });
   await settle();
-  r.eq("cartProductsHtmlChanged leaves the badge at products_count", dom.badge.textContent, "1");
+  r.eq("cartProductsHtmlChanged leaves the badge at the cart's pieces", dom.badge.textContent, "4");
 
   return { name: "BadgeOnRefresh", holds: r.failures.length === 0, detail: r.failures.slice(0, 3) };
 }

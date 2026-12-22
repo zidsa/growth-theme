@@ -592,6 +592,14 @@ Shows a sticky add-to-cart bar at the bottom when the main add-to-cart button sc
 - Uses IntersectionObserver to detect when the add-to-cart section leaves the viewport
 - Shows/hides the sticky bar with a slide-up animation
 
+### Share Buttons
+
+The product page share links and the copy link button share the variant the shopper selected. The platform's product script does the work, so the theme has no share module:
+- The share block carries `data-product-share` with the product URL, and the platform updates its links when they are pressed
+- The copy link button copies `window.productShareUrl(product URL)`, a global the platform's product script sets; without it, the button copies the product URL
+- With no selection, or on a quick view of another product, every button shares the plain product link
+- Do not add theme code that changes these links: the platform owns them
+
 ### Product Filters (`product-filter.js`)
 
 AJAX-based filtering on the products listing page:

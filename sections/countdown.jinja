@@ -13,6 +13,8 @@
         <source media="(min-width: 768px)" srcset="{{ desktop_image }}" />
         <img
           src="{{ mobile_image }}"
+          srcset="{{ mobile_image | e }} 768w, {{ image_url(settings.background_image_mobile or settings.background_image, w=1242, q=80, f='auto') | e }} 1242w"
+          sizes="100vw"
           alt="{{ settings.title | default('') }}"
           class="h-full w-full object-cover md:object-bottom"
           {% if is_lazy %}loading="lazy"{% else %}fetchpriority="high"{% endif %}

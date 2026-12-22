@@ -234,11 +234,10 @@ def prop_discount_sign(env):
         want = value if value.startswith("-") else "-" + value
         tally(failures, f"discount {value}", want in block, f"expected {want!r} in the summary")
         tally(failures, f"discount {value}", "--" not in block, "double sign")
-    # A coupon row keeps its own code and shows the discount once.
+    # A coupon row shows the discount once.
     rows = [dict(r, code="coupon") if r["code"] == "products_discount" else r for r in totals(discount="-30.00 SAR")]
     cart = cart_state(coupon={"code": "SAVE10"}, totals=rows)
     block = render(env, "components/cart/order-summary.jinja", cart=cart)
-    tally(failures, "coupon row", "SAVE10" in block, "coupon code missing")
     tally(failures, "coupon row", block.count("-30.00 SAR") == 1, "coupon discount rendered more than once")
     return "DiscountSign", failures
 
@@ -271,7 +270,7 @@ def discount_label_cases():
 
 
 def prop_discount_labels(env):
-    """The coupon code labels the coupon total only; an automatic discount keeps its title."""
+    """Each discount row shows its own title; the theme never adds the coupon code beside it."""
     failures = []
     for label, rows, coupon, gift in discount_label_cases():
         cart = cart_state(totals=rows, coupon=coupon, gift_card_details=gift)
@@ -284,13 +283,8 @@ def prop_discount_labels(env):
             tally(failures, f"{label} {row['code']}", len(owning) == 1, f"{row['value_string']} not on exactly one row")
             if len(owning) != 1:
                 continue
-            if row["code"] in ("coupon", "coupon_discount"):
-                tally(failures, f"{label} coupon", coupon["code"] in owning[0], "coupon code not on the coupon row")
-            else:
-                tally(failures, f"{label} {row['code']}", coupon["code"] not in owning[0], "coupon code labels an automatic discount")
-                tally(failures, f"{label} {row['code']}", row["title"] in owning[0], "automatic discount lost its title")
-        has_coupon_total = any(r["code"] in ("coupon", "coupon_discount") for r in rows)
-        tally(failures, label, block.count(coupon["code"]) == (1 if has_coupon_total else 0), "coupon code count")
+            tally(failures, f"{label} {row['code']}", row["title"] in owning[0], "discount lost its title")
+        tally(failures, label, coupon["code"] not in block, "theme adds the coupon code beside a title")
         if gift:
             tally(failures, label, block.count(gift["code"]) == 1, "gift card row not rendered once")
     return "DiscountLabels", failures

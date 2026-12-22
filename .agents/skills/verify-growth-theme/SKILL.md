@@ -26,6 +26,10 @@ repeating launch and cleanup. Index: [Group skills](#group-skills).
 - `uv`, Node (for `npm run build`), Google Chrome, a local Redis on 6379 (DB 14 is used).
 - `kubectl` access to the `testing` namespace for vitrin's first-party token (VPN on).
   Without it the product page redirects to `/auth/login` (upstream bundle offers answer 401).
+- On Apple Silicon `storefront.sh` pins a native, non-free-threaded `UV_PYTHON`
+  (newest installed `cpython-3.14.x`): the bare `3.14` alias now resolves to a
+  `3.14t` build, which has no `orjson` wheel, so `uv sync` dies building it. Set
+  `UV_PYTHON` yourself to use another interpreter; the script leaves it alone.
 
 ## Launch, doctor, drive, stop
 

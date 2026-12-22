@@ -58,6 +58,8 @@
               <source media="(min-width: 768px)" srcset="{{ desktop_image }}" />
               <img
                 src="{{ mobile_image }}"
+                srcset="{{ mobile_image | e }} 768w, {{ image_url(slide.background_image_mobile or slide.background_image, w=1242, q=80, f='auto') | e }} 1242w"
+                sizes="100vw"
                 alt="{{ slide.heading | default('') }}"
                 width="768"
                 height="{{ settings.min_height_mobile | default(700) }}"
