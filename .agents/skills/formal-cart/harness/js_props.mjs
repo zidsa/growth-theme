@@ -871,6 +871,54 @@ async function badgeConsistency() {
     r.eq(`badge(${JSON.stringify(passed)}) cart reads`, reads, wantReads);
   }
 
+  // Coalescing: refreshes made while a read is in flight share one follow-up read,
+  // and the badge ends at the cart as of the last call. Bounded-exhaustive over
+  // bursts of 1..6 refreshes.
+  for (let burst = 1; burst <= 6; burst++) {
+    const els3 = badges(1);
+    installDom({ queryAll: (s) => (s === "[data-cart-badge]" ? els3 : []) });
+    const mod3 = await importPlain("assets/js/cart/badge.js", { root: ROOT });
+    let server = 0;
+    let reads = 0;
+    const pending = [];
+    window.zid = {
+      cart: {
+        get: () => {
+          reads++;
+          const snapshot = server; // the cart as of the request
+          return new Promise((res) => pending.push(() => res({ products: [line(snapshot)] })));
+        },
+      },
+    };
+    const calls = [];
+    for (let i = 1; i <= burst; i++) {
+      server = i; // each refresh follows a cart change
+      calls.push(mod3.refreshBadge());
+    }
+    while (pending.length) {
+      pending.shift()();
+      await settle();
+    }
+    await Promise.all(calls);
+    r.eq(`burst ${burst}: cart reads`, reads, Math.min(burst, 2));
+    r.eq(`burst ${burst}: badge ends at the last cart`, els3[0].textContent, String(burst));
+  }
+
+  // Ordering: a read that started before a newer cart was handed in never
+  // overwrites it, whichever finishes first.
+  {
+    const els4 = badges(1);
+    installDom({ queryAll: (s) => (s === "[data-cart-badge]" ? els4 : []) });
+    const mod4 = await importPlain("assets/js/cart/badge.js", { root: ROOT });
+    let release;
+    window.zid = { cart: { get: () => new Promise((res) => (release = () => res({ products: [line(1)] }))) } };
+    const slow = mod4.refreshBadge(); // stale read: cart had 1 piece
+    await mod4.refreshBadge({ products: [line(2), line(3)] }); // newer cart: 5 pieces
+    release();
+    await slow;
+    r.eq("stale read never overwrites a newer cart", els4[0].textContent, "5");
+  }
+
   return { name: "BadgeConsistency", holds: r.failures.length === 0, detail: r.failures.slice(0, 4) };
 }
 

@@ -103,7 +103,9 @@ JavaScript properties:
   the same count, the number of pieces (sum of `products[].quantity`; only a cart with no
   `products` list falls back to `cart_items_quantity`, else `products_count`, else 0),
   hides at 0, re-reads the cart when handed one without lines, and is left alone when
-  the cart read fails. `products_count` / `cart_items_quantity` are the *line* count,
+  the cart read fails. Reads are coalesced: a burst of 1..6 refreshes costs at most two
+  `zid.cart.get()` calls and ends at the last cart, and a read that started before a
+  newer cart was handed in never overwrites it. `products_count` / `cart_items_quantity` are the *line* count,
   so 2×A + 1×B must read 3, not 2 (INCIDENT-16071). Harm: the header count contradicts
   the cart and the shopper thinks an item was not added.
 - **BadgeOnRefresh** (N, `refresh.js:refreshCartPage`, `controller.js:cartProductsHtmlChanged`)
