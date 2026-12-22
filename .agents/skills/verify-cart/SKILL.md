@@ -72,7 +72,7 @@ verification transcripts attached to the PR that last changed this skill.
 | `cart-page` | opens `/cart` with one line in the cart | line renders with its `[data-qty-input]`; `[data-cart-totals]` has one direct child per `totals[]` entry and the `total` row is last and the only bold one; every total's amount appears (numbers, not `value_string`: vitrin swaps the currency word for an inline riyal SVG); no double sign; `[data-checkout-buttons] a[href="/checkout"]`; `dist/cart-controller.js` loaded from the asset server and `window.CartPage.init` is a function | **passes** |
 | `cart-empty` | opens `/cart` with nothing in it | `.cart-empty` visible, no `[data-cart-totals]`, no `[data-coupon-section]`, no checkout button, header badge hidden, controller still loads | **passes** |
 | `cart-quantity` | clicks `+`, then `−`, then the row trash on the cart page | each click sends exactly one `PATCH`/`DELETE` to `/api/v1/cart/items/<cart line id>`, the DOM reaches the API quantity after the swap, and removing the last line lands on the empty state | **passes** |
-| `cart-badge` | removes one of two lines, stays on the page | DOM holds one line, `/api/v1/cart` `products_count` is 1, header `[data-cart-badge]` reads 1 | **passes** |
+| `cart-badge` | has 2 × A + 1 × B, then removes one line and stays on the page | header `[data-cart-badge]` reads the pieces in `/api/v1/cart` (sum of `products[].quantity`), which must exceed its `products_count` lines (INCIDENT-16071: the badge used to show the line count); after the remove the DOM and API agree on fewer lines and the badge reads the new pieces. Expectations come from the API because store 1 promotions can add free lines | **passes** |
 | `cart-coupon` | types a code, clears it, retypes and submits an invalid code | submit disabled on empty input; exactly one `POST /api/v1/cart/coupons` per click *after `CartPage.init` is called a second time*; a rejected code re-enables the button, hides the spinner, refocuses the input, no navigation | **passes** |
 | `cart-loyalty-guest` | opens `/cart` as a guest | `[data-loyalty-section]` + earn card render, login link carries `redirect_to=/cart`, redemption section stays hidden for a guest | **passes** |
 | `cart-gift-guest` | clicks "Make it a gift" as a guest | `[data-gift-order-section]` renders and the click opens a dialog without leaving `/cart` | **passes** |
@@ -100,24 +100,30 @@ its reported value (`QuantityMirrorsDisplay`).
 
 ## Recorded run
 
-- **Date** 2026-11-11 (UTC), one storefront on `127.0.0.1:8995` (assets 8996), testing API,
+- **Date** 2026-12-22 (UTC), one storefront on `127.0.0.1:8995` (assets 8996), testing API,
   store 1, guest session, `ar-SA` at 1280×900.
-- **Theme** `2b1c67d`. **Vitrin** `dfd3386b` (recorded because vitrin renders these
-  templates and the run is only meaningful with both).
-- **Evidence** `<proof>/verify-cart/`, one
-  directory per journey, all stdout concatenated in `run.txt` beside it.
+- **Theme** `b671615` on `fix/INCIDENT-16071_cart_badge_total_quantity` (badge counts pieces, coalesced reads).
+  **Vitrin** `8e358990` (recorded because vitrin renders these templates and the run is
+  only meaningful with both).
+- **Store state** store 1 now carries a promotion: 2 × the first simple in-stock product
+  (`dea477b4…`, "تيشيرت تجربة اسامة") adds a free mug line (`19e45dd6…`, price 0).
+  `cart-page`, `cart-quantity` and `cart-refresh-race` assume no such line and fail the
+  same way on `main` (`ddd1a0e`) as on this branch; they are environment failures, not
+  theme regressions. `cart-badge` takes its expectations from `/api/v1/cart` and is
+  unaffected.
+- **Evidence** `~/.cache/verify-growth-theme/evidence/`, one directory per journey.
 
 | Journey | Result | Evidence dir |
 |---|---|---|
-| `cart-page` | pass | `20261111T120402Z-cart-page` |
-| `cart-empty` | pass | `20261111T120416Z-cart-empty` |
-| `cart-quantity` | pass | `20261111T120428Z-cart-quantity` |
-| `cart-badge` | **fail** — badge 2, API `products_count` 1 (finding 1) | `20261111T120456Z-cart-badge` |
-| `cart-coupon` | pass (404 from the coupon API, UI recovered) | `20261111T120520Z-cart-coupon` |
-| `cart-loyalty-guest` | pass | `20261111T120550Z-cart-loyalty-guest` |
-| `cart-gift-guest` | pass | `20261111T120626Z-cart-gift-guest` |
-| `cart-gift-popup` | pass | `20261111T120700Z-cart-gift-popup` |
-| `cart-refresh-race` | **fail** — `stale_window` 12000 ms, qty 1 against API 3 (finding 2) | `20261111T120743Z-cart-refresh-race` |
+| `cart-page` | **fail (store promotion)** — added 1 line, API holds 2 (free mug); same on `main` | `20261222T114114Z-cart-page` |
+| `cart-empty` | pass | `20261222T114122Z-cart-empty` |
+| `cart-quantity` | **fail (store promotion)** — removing the paid line leaves the free mug, `.cart-empty` never shows; same on `main` | `20261222T114127Z-cart-quantity` |
+| `cart-badge` | pass ×3 — 3 lines / 4 pieces, badge 4; after the remove 2 pieces, badge 2, settled in ≤ 137 ms (old `badge.js`: fails `badge_counts_pieces`, `badge_follows_remove`) | `20261222T114038Z`, `…114050Z`, `…114102Z-cart-badge`; old code `20261222T112328Z-cart-badge` |
+| `cart-coupon` | pass | `20261222T114221Z-cart-coupon` |
+| `cart-loyalty-guest` | pass | `20261222T114229Z-cart-loyalty-guest` |
+| `cart-gift-guest` | pass | `20261222T114236Z-cart-gift-guest` |
+| `cart-gift-popup` | pass | `20261222T114243Z-cart-gift-popup` |
+| `cart-refresh-race` | **CHANGED (store promotion)** — fails `api_qty_three` before reaching the race (the free line skews the API quantity); same on `main` | `20261222T114255Z-cart-refresh-race` |
 
 ## Guest-only limits
 
