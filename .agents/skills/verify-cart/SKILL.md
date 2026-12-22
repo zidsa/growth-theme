@@ -102,7 +102,7 @@ its reported value (`QuantityMirrorsDisplay`).
 
 - **Date** 2026-12-22 (UTC), one storefront on `127.0.0.1:8995` (assets 8996), testing API,
   store 1, guest session, `ar-SA` at 1280×900.
-- **Theme** `fix/INCIDENT-16071_cart_badge_total_quantity` (badge counts pieces).
+- **Theme** `b671615` on `fix/INCIDENT-16071_cart_badge_total_quantity` (badge counts pieces, coalesced reads).
   **Vitrin** `8e358990` (recorded because vitrin renders these templates and the run is
   only meaningful with both).
 - **Store state** store 1 now carries a promotion: 2 × the first simple in-stock product
@@ -115,15 +115,15 @@ its reported value (`QuantityMirrorsDisplay`).
 
 | Journey | Result | Evidence dir |
 |---|---|---|
-| `cart-page` | **fail (store promotion)** — added 1 line, API holds 2 (free mug); same on `main` | `20261222T111633Z-cart-page` |
-| `cart-empty` | pass | `20261222T111644Z-cart-empty` |
-| `cart-quantity` | **fail (store promotion)** — removing the paid line leaves the free mug, `.cart-empty` never shows; same on `main` | `20261222T111649Z-cart-quantity` |
-| `cart-badge` | pass ×3 — 3 lines / 4 pieces, badge 4; after the remove 2 pieces, badge 2 (old `badge.js`: fails `badge_counts_pieces`, `badge_follows_remove`) | `20261222T112242Z`, `…112255Z`, `…112310Z-cart-badge`; old code `20261222T112328Z-cart-badge` |
-| `cart-coupon` | pass | `20261222T111758Z-cart-coupon` |
-| `cart-loyalty-guest` | pass | `20261222T111807Z-cart-loyalty-guest` |
-| `cart-gift-guest` | pass | `20261222T111814Z-cart-gift-guest` |
-| `cart-gift-popup` | pass | `20261222T111822Z-cart-gift-popup` |
-| `cart-refresh-race` | **CHANGED (store promotion)** — fails `api_qty_three` before reaching the race (the free line skews the API quantity); same on `main` | `20261222T111835Z-cart-refresh-race` |
+| `cart-page` | **fail (store promotion)** — added 1 line, API holds 2 (free mug); same on `main` | `20261222T114114Z-cart-page` |
+| `cart-empty` | pass | `20261222T114122Z-cart-empty` |
+| `cart-quantity` | **fail (store promotion)** — removing the paid line leaves the free mug, `.cart-empty` never shows; same on `main` | `20261222T114127Z-cart-quantity` |
+| `cart-badge` | pass ×3 — 3 lines / 4 pieces, badge 4; after the remove 2 pieces, badge 2, settled in ≤ 137 ms (old `badge.js`: fails `badge_counts_pieces`, `badge_follows_remove`) | `20261222T114038Z`, `…114050Z`, `…114102Z-cart-badge`; old code `20261222T112328Z-cart-badge` |
+| `cart-coupon` | pass | `20261222T114221Z-cart-coupon` |
+| `cart-loyalty-guest` | pass | `20261222T114229Z-cart-loyalty-guest` |
+| `cart-gift-guest` | pass | `20261222T114236Z-cart-gift-guest` |
+| `cart-gift-popup` | pass | `20261222T114243Z-cart-gift-popup` |
+| `cart-refresh-race` | **CHANGED (store promotion)** — fails `api_qty_three` before reaching the race (the free line skews the API quantity); same on `main` | `20261222T114255Z-cart-refresh-race` |
 
 ## Guest-only limits
 
