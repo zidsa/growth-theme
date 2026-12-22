@@ -218,6 +218,8 @@
               {% endwith %}
             {% endif %}
 
+            {% include 'vitrin:products/volume_discount.jinja' %}
+
             {# Quantity Input #}
             <div
               class="grid w-full items-center gap-2 {{ "hidden" if not product.in_stock }}"
