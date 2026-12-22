@@ -100,11 +100,16 @@ JavaScript properties:
   restores the icon and spinner; a successful one reloads once. Harm: a spinner spins
   forever over a gift card the shopper cannot remove.
 - **BadgeConsistency** (N, `cart/badge.js`) — Promise: every `[data-cart-badge]` shows
-  the same count (`cart_items_quantity`, else `products_count`, else 0), hides at 0, and
-  is left alone when the cart read fails. Harm: the header count contradicts the cart.
+  the same count, the number of pieces (sum of `products[].quantity`; only a cart with no
+  `products` list falls back to `cart_items_quantity`, else `products_count`, else 0),
+  hides at 0, re-reads the cart when handed one without lines, and is left alone when
+  the cart read fails. `products_count` / `cart_items_quantity` are the *line* count,
+  so 2×A + 1×B must read 3, not 2 (INCIDENT-16071). Harm: the header count contradicts
+  the cart and the shopper thinks an item was not added.
 - **BadgeOnRefresh** (N, `refresh.js:refreshCartPage`, `controller.js:cartProductsHtmlChanged`)
   — Promise: after the theme re-renders the cart, the header badge equals the new
-  `products_count`. Harm: the header says 2 items while the cart holds 1. **holds.**
+  cart's pieces (sum of line quantities). Harm: the header says 2 items while the cart
+  holds 1. **holds.**
 - **ControllerInitOnce** (N, `cart/controller.js`) — Promise: a second `CartPage.init`
   adds no second submit delegation. Harm: one coupon submit applies the code twice.
   **holds.**
@@ -166,6 +171,7 @@ included even though it never runs on the cart page (`layout.jinja` excludes
 ## Findings, in code terms
 
 1. Fixed: both re-render paths now call the imported `refreshBadge` (REQUEST-221).
+   Fixed: the badge counted lines (`products_count`) instead of pieces (INCIDENT-16071).
 2. **A refresh that arrives during a refresh is dropped** (`if (isRefreshing) return;`).
    The event is forgotten instead of owed, and the in-flight response carries the cart as
    of its request, so the swap can write an older cart and nothing else fires. TLC

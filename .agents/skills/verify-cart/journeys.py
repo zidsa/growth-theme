@@ -39,6 +39,11 @@ def _simple_products(page, base, count):
     return items[:count]
 
 
+def _pieces(cart):
+    """Pieces in an /api/v1/cart body: the sum of line quantities (products_count is lines)."""
+    return sum(int(line.get("quantity") or 0) for line in cart.get("products") or [])
+
+
 def _lines(page):
     return page.locator("[data-cart-products-list] [data-qty-input]").count()
 
@@ -285,18 +290,19 @@ def cart_quantity(page, base, out, checks):
 
 
 def cart_badge(page, base, out, checks):
-    """Header badge after removing one of two lines."""
+    """Header badge counts pieces, not lines: 2 x A + 1 x B reads 3, then follows a remove."""
     try:
         _clear(page, base)
         products = _simple_products(page, base, 2)
         checks["products"] = [p["id"] for p in products]
-        for p in products:
-            _add(page, base, p["id"], 1)
+        checks["add_status"] = [_add(page, base, p["id"], q).status for p, q in zip(products, (2, 1))]
         _open_cart(page, base)
         page.screenshot(path=out / "1-two-lines.png", full_page=True)
         checks["lines_before"] = _lines(page)
         checks["badge_before"] = _badge(page)
-        checks["api_before"] = _cart(page, base).get("products_count")
+        cart = _cart(page, base)
+        checks["api_lines_before"] = cart.get("products_count")
+        checks["api_pieces_before"] = _pieces(cart)
 
         page.locator("[data-cart-products-list] [data-action='product-remove']").locator(
             "visible=true"
@@ -306,15 +312,19 @@ def cart_badge(page, base, out, checks):
         page.screenshot(path=out / "2-one-line.png", full_page=True)
         checks["lines_after"] = _lines(page)
         checks["badge_after"] = _badge(page)
-        checks["api_after"] = _cart(page, base).get("products_count")
-        checks["badge_expected"] = str(checks["api_after"])
+        cart = _cart(page, base)
+        checks["api_lines_after"] = cart.get("products_count")
+        checks["api_pieces_after"] = _pieces(cart)
         checks["cart_manager"] = page.evaluate("() => typeof window.cartManager")
 
+        def reads(badge, n):
+            return bool(badge) and badge["text"] == str(n) and badge["hidden"] is (n == 0)
+
         conds = {
-            "one_line_left": checks["lines_after"] == 1,
-            "api_count_one": checks["api_after"] == 1,
-            "badge_rendered": bool(checks["badge_after"]),
-            "badge_matches_api": bool(checks["badge_after"]) and checks["badge_after"]["text"] == checks["badge_expected"],
+            "two_lines_three_pieces": checks["lines_before"] == 2 and checks["api_pieces_before"] == 3,
+            "badge_counts_pieces": reads(checks["badge_before"], 3),
+            "one_line_left": checks["lines_after"] == 1 and checks["api_lines_after"] == 1,
+            "badge_follows_remove": reads(checks["badge_after"], checks["api_pieces_after"]),
         }
         checks["failed_checks"] = [k for k, ok in conds.items() if not ok]
         return not checks["failed_checks"]
