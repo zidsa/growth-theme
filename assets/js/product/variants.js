@@ -436,6 +436,8 @@ window.productOptionsChanged = function (selectedProduct) {
   updatePrice(selectedProduct);
   updateProductInfo(selectedProduct);
   updateStockStatus(selectedProduct);
+  variantPrice = selectedProduct.formatted_sale_price || selectedProduct.formatted_price;
+  syncVolumeDiscount();
   updateProductImages(selectedProduct);
 
   // Dispatch custom event for other scripts
@@ -450,13 +452,56 @@ window.productOptionsChanged = function (selectedProduct) {
 // Quantity Sync with productObj
 // ─────────────────────────────────────────────────────────────
 
+// Set on variant change; until then the kit shows the price it was rendered with.
+let variantPrice;
+
+function getVolumeQuantity() {
+  return document.getElementById("volume_discount")?.closest("#product-form")?.querySelector("#product-quantity");
+}
+
+// Tell the volume discount kit (and the sticky input) about the current quantity
+function syncVolumeDiscount() {
+  const main = getVolumeQuantity();
+  if (!main) return;
+
+  const sticky = document.getElementById("sticky-qty");
+  if (sticky) {
+    sticky.max = main.max;
+    sticky.value = main.value;
+  }
+
+  const data = {
+    quantity: Number(main.value),
+    maxQuantity: main.max ? Number(main.max) : undefined,
+    singleUnitPrice: variantPrice
+  };
+  window.dispatchEvent(new CustomEvent("vitrin:volume-discount:update", { detail: { data } }));
+}
+
 function initProductObjSync() {
+  const main = getVolumeQuantity();
+
+  if (main) {
+    syncVolumeDiscount();
+
+    // A volume row was chosen
+    window.addEventListener("vitrin:volume-discount:selected", (event) => {
+      main.value = event.detail.data.quantity;
+      main.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
   // Update productObj.selected_quantity when quantity changes
   // Button handlers are managed by qty-input.js
   document.addEventListener("qty:change", (e) => {
-    if (e.detail?.id === "product-quantity" && window.productObj?.selected_product) {
+    const id = e.detail?.id;
+    if (main && id === "sticky-qty") main.value = e.detail.value;
+    else if (id !== "product-quantity") return;
+
+    if (window.productObj?.selected_product) {
       window.productObj.selected_product.selected_quantity = Number(e.detail.value) || 1;
     }
+    syncVolumeDiscount();
   });
 }
 
