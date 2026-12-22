@@ -41,6 +41,31 @@ def _simple_products(page, base, count):
     return items[:count]
 
 
+def _plain_product(page, base, max_quantity, candidates=10):
+    """A simple product that stays one line, at the quantity asked for, for 1..max_quantity.
+
+    Store 1's promotions can add free lines (2 x the first simple product adds a free mug),
+    which breaks journeys that own the whole cart. Leaves the cart empty.
+    """
+    rejected = []
+    for product in _simple_products(page, base, candidates):
+        for quantity in range(1, max_quantity + 1):
+            _clear(page, base)
+            status = _add(page, base, product["id"], quantity).status
+            lines = [
+                (line["product_id"].replace("-", ""), line["quantity"])
+                for line in _cart(page, base).get("products") or []
+            ]
+            if status != 201 or lines != [(product["id"].replace("-", ""), quantity)]:
+                rejected.append(f"{product['id'][:8]} x{quantity}: add {status}, lines {lines}")
+                break
+        else:
+            _clear(page, base)
+            return product
+    _clear(page, base)
+    raise RuntimeError(f"no promotion-free simple product in store 1: {rejected}")
+
+
 def _pieces(cart):
     """Pieces in an /api/v1/cart body: the sum of line quantities (products_count is lines)."""
     return sum(int(line.get("quantity") or 0) for line in cart.get("products") or [])
@@ -113,7 +138,7 @@ def cart_page(page, base, out, checks):
     """Populated cart page: rows, totals, money signs, checkout, controller boot."""
     try:
         _clear(page, base)
-        product = _simple_products(page, base, 1)[0]
+        product = _plain_product(page, base, 2)
         checks["add_status"] = _add(page, base, product["id"], 2).status
         cart = _cart(page, base)
         checks["api_products_count"] = cart.get("products_count")
@@ -228,7 +253,7 @@ def cart_quantity(page, base, out, checks):
     """+ / − / trash on the cart page: one API call each, DOM follows the API."""
     try:
         _clear(page, base)
-        product = _simple_products(page, base, 1)[0]
+        product = _plain_product(page, base, 2)
         _add(page, base, product["id"], 1)
         line = _cart(page, base)["products"][0]["id"]
         checks["line_id"] = line
@@ -538,7 +563,7 @@ def cart_refresh_race(page, base, out, checks):
     """
     try:
         _clear(page, base)
-        product = _simple_products(page, base, 1)[0]
+        product = _plain_product(page, base, 3)
         _add(page, base, product["id"], 1)
         line = _cart(page, base)["products"][0]["id"]
         checks["line_id"] = line
