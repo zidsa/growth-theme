@@ -100,11 +100,12 @@ JavaScript properties:
   restores the icon and spinner; a successful one reloads once. Harm: a spinner spins
   forever over a gift card the shopper cannot remove.
 - **BadgeConsistency** (N, `cart/badge.js`) — Promise: every `[data-cart-badge]` shows
-  the same count (`cart_items_quantity`, else `products_count`, else 0), hides at 0, and
-  is left alone when the cart read fails. Harm: the header count contradicts the cart.
+  the same piece count (the sum of `products[].quantity`; a payload without `products`
+  is refetched with `zid.cart.get()`), hides at 0, and is left alone when the cart read
+  fails. Harm: the header shows 2 for a cart of 2×A + 1×B.
 - **BadgeOnRefresh** (N, `refresh.js:refreshCartPage`, `controller.js:cartProductsHtmlChanged`)
-  — Promise: after the theme re-renders the cart, the header badge equals the new
-  `products_count`. Harm: the header says 2 items while the cart holds 1. **holds.**
+  — Promise: after the theme re-renders the cart, the header badge equals the new piece
+  count. Harm: the header says 2 items while the cart holds 1. **holds.**
 - **ControllerInitOnce** (N, `cart/controller.js`) — Promise: a second `CartPage.init`
   adds no second submit delegation. Harm: one coupon submit applies the code twice.
   **holds.**

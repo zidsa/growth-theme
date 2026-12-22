@@ -284,19 +284,24 @@ def cart_quantity(page, base, out, checks):
         checks["cart_cleared_status"] = _clear(page, base)
 
 
+def _pieces(cart):
+    return sum(int(p.get("quantity") or 0) for p in cart.get("products") or [])
+
+
 def cart_badge(page, base, out, checks):
-    """Header badge after removing one of two lines."""
+    """Header badge counts pieces (2xA + 1xB reads 3) before and after removing a line."""
     try:
         _clear(page, base)
         products = _simple_products(page, base, 2)
         checks["products"] = [p["id"] for p in products]
-        for p in products:
-            _add(page, base, p["id"], 1)
+        for p, qty in zip(products, (2, 1)):
+            _add(page, base, p["id"], qty)
         _open_cart(page, base)
         page.screenshot(path=out / "1-two-lines.png", full_page=True)
         checks["lines_before"] = _lines(page)
         checks["badge_before"] = _badge(page)
         checks["api_before"] = _cart(page, base).get("products_count")
+        checks["pieces_before"] = _pieces(_cart(page, base))
 
         page.locator("[data-cart-products-list] [data-action='product-remove']").locator(
             "visible=true"
@@ -306,15 +311,17 @@ def cart_badge(page, base, out, checks):
         page.screenshot(path=out / "2-one-line.png", full_page=True)
         checks["lines_after"] = _lines(page)
         checks["badge_after"] = _badge(page)
-        checks["api_after"] = _cart(page, base).get("products_count")
-        checks["badge_expected"] = str(checks["api_after"])
+        after = _cart(page, base)
+        checks["api_after"] = after.get("products_count")
+        checks["badge_expected"] = str(_pieces(after))
         checks["cart_manager"] = page.evaluate("() => typeof window.cartManager")
 
         conds = {
+            "badge_before_counts_pieces": bool(checks["badge_before"]) and checks["badge_before"]["text"] == "3" and checks["pieces_before"] == 3,
             "one_line_left": checks["lines_after"] == 1,
             "api_count_one": checks["api_after"] == 1,
             "badge_rendered": bool(checks["badge_after"]),
-            "badge_matches_api": bool(checks["badge_after"]) and checks["badge_after"]["text"] == checks["badge_expected"],
+            "badge_matches_pieces": bool(checks["badge_after"]) and checks["badge_after"]["text"] == checks["badge_expected"],
         }
         checks["failed_checks"] = [k for k, ok in conds.items() if not ok]
         return not checks["failed_checks"]

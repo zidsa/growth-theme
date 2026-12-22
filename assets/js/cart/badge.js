@@ -12,9 +12,9 @@ export async function refreshBadge(cart) {
   try {
     if (!window.zid) return;
 
-    // Use provided cart data or fetch if not provided
-    const cartData = cart || (await window.zid.cart.get());
-    const count = cartData?.cart_items_quantity ?? cartData?.products_count ?? 0;
+    // cart_items_quantity and products_count count lines, not pieces, so sum products[].quantity
+    const cartData = Array.isArray(cart?.products) ? cart : await window.zid.cart.get();
+    const count = (cartData?.products ?? []).reduce((sum, p) => sum + (Number(p.quantity) || 0), 0);
 
     document.querySelectorAll("[data-cart-badge]").forEach((el) => {
       el.textContent = count;

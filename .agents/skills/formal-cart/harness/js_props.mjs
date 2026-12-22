@@ -822,9 +822,9 @@ function badges(count = 2) {
 async function badgeConsistency() {
   const r = new Recorder();
   const cases = [
-    [{ cart_items_quantity: 4, products_count: 2 }, "4"],
-    [{ products_count: 2 }, "2"],
-    [{ cart_items_quantity: 0, products_count: 0 }, "0"],
+    [{ cart_items_quantity: 2, products_count: 2, products: [{ quantity: 2 }, { quantity: 1 }] }, "3"],
+    [{ products_count: 1, products: [{ quantity: 5 }] }, "5"],
+    [{ cart_items_quantity: 0, products_count: 0, products: [] }, "0"],
     [{}, "0"],
   ];
   for (const [cart, want] of cases) {
@@ -846,6 +846,14 @@ async function badgeConsistency() {
   window.zid = { cart: { get: () => Promise.reject(new Error("offline")) } };
   await mod.refreshBadge();
   r.eq("failed read keeps the badge", [els[0].textContent, els[0].hidden], ["7", false]);
+
+  // A mutation response carries only the line count, so the badge reads the full cart.
+  const one = badges(1);
+  installDom({ queryAll: (s) => (s === "[data-cart-badge]" ? one : []) });
+  const fresh = await importPlain("assets/js/cart/badge.js", { root: ROOT });
+  window.zid = { cart: { get: () => Promise.resolve({ products: [{ quantity: 2 }, { quantity: 1 }] }) } };
+  await fresh.refreshBadge({ cart_items_quantity: 2 });
+  r.eq("line-count payload refetches and sums pieces", one[0].textContent, "3");
 
   return { name: "BadgeConsistency", holds: r.failures.length === 0, detail: r.failures.slice(0, 4) };
 }
@@ -878,7 +886,7 @@ function refreshDom({ badgeText = "2" } = {}) {
 
 async function installRealBadge() {
   window.__refreshBadge = (await importPlain("assets/js/cart/badge.js", { root: ROOT })).refreshBadge;
-  window.zid = { cart: { get: () => Promise.resolve({ products_count: 1 }) } };
+  window.zid = { cart: { get: () => Promise.resolve({ products_count: 1, products: [{ quantity: 3 }] }) } };
 }
 
 async function badgeOnRefresh() {
@@ -916,17 +924,18 @@ async function badgeOnRefresh() {
   await refresh.refreshCartPage();
   await settle();
   const badge = document.querySelector("[data-cart-badge]");
-  r.eq("refreshCartPage leaves the badge at the fetched count", badge.textContent, "1");
+  r.eq("refreshCartPage leaves the badge at the fetched piece count", badge.textContent, "3");
 
   const dom = refreshDom({ badgeText: "2" });
   await installRealBadge();
   const controller = await loadController();
   controller.cartProductsHtmlChanged("<div>line</div>", {
     products_count: 1,
+    products: [{ quantity: 4 }],
     totals: [{ code: "total", title: "Total", value_string: "10.00 SAR" }],
   });
   await settle();
-  r.eq("cartProductsHtmlChanged leaves the badge at products_count", dom.badge.textContent, "1");
+  r.eq("cartProductsHtmlChanged leaves the badge at the piece count", dom.badge.textContent, "4");
 
   return { name: "BadgeOnRefresh", holds: r.failures.length === 0, detail: r.failures.slice(0, 3) };
 }
