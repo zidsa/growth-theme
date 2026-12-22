@@ -10,9 +10,11 @@ logs in, writes account data or sends OTPs.
 
 import json
 import re
+import time
 
 PATCH_TIMEOUT = 30000
 SWAP_TIMEOUT = 40000  # the AJAX swap re-fetches /cart through vitrin: 4-6 s on this box
+BADGE_TIMEOUT = 10000  # header badge re-reads /api/v1/cart after the swap
 
 
 # ── helpers ────────────────────────────────────────────────────────────────
@@ -290,14 +292,18 @@ def cart_quantity(page, base, out, checks):
 
 
 def cart_badge(page, base, out, checks):
-    """Header badge counts pieces, not lines: 2 x A + 1 x B reads 3, then follows a remove."""
+    """Header badge counts pieces, not lines: 2 x A + 1 x B reads the API's pieces, then follows a remove.
+
+    Expectations come from /api/v1/cart, not constants: store 1's promotions can add
+    free lines (2 x the first simple product currently adds a free mug).
+    """
     try:
         _clear(page, base)
         products = _simple_products(page, base, 2)
         checks["products"] = [p["id"] for p in products]
         checks["add_status"] = [_add(page, base, p["id"], q).status for p, q in zip(products, (2, 1))]
         _open_cart(page, base)
-        page.screenshot(path=out / "1-two-lines.png", full_page=True)
+        page.screenshot(path=out / "1-before.png", full_page=True)
         checks["lines_before"] = _lines(page)
         checks["badge_before"] = _badge(page)
         cart = _cart(page, base)
@@ -307,23 +313,41 @@ def cart_badge(page, base, out, checks):
         page.locator("[data-cart-products-list] [data-action='product-remove']").locator(
             "visible=true"
         ).first.click()
-        _wait_lines(page, 1)
-        page.wait_for_timeout(500)
-        page.screenshot(path=out / "2-one-line.png", full_page=True)
-        checks["lines_after"] = _lines(page)
-        checks["badge_after"] = _badge(page)
+        page.wait_for_function(
+            "n => document.querySelectorAll('[data-cart-products-list] [data-qty-input]').length < n",
+            arg=checks["lines_before"],
+            timeout=SWAP_TIMEOUT,
+        )
         cart = _cart(page, base)
         checks["api_lines_after"] = cart.get("products_count")
         checks["api_pieces_after"] = _pieces(cart)
+        # refreshBadge re-reads the cart after the swap: give it a bounded window.
+        started = time.monotonic()
+        try:
+            page.wait_for_function(
+                "n => { const b = document.querySelector('[data-cart-badge]'); return !!b && b.textContent.trim() === n; }",
+                arg=str(checks["api_pieces_after"]),
+                timeout=BADGE_TIMEOUT,
+            )
+        except Exception:  # noqa: BLE001 - recorded as badge_follows_remove below
+            pass
+        checks["badge_settle_ms"] = round((time.monotonic() - started) * 1000)
+        page.screenshot(path=out / "2-after-remove.png", full_page=True)
+        checks["lines_after"] = _lines(page)
+        checks["badge_after"] = _badge(page)
         checks["cart_manager"] = page.evaluate("() => typeof window.cartManager")
 
         def reads(badge, n):
             return bool(badge) and badge["text"] == str(n) and badge["hidden"] is (n == 0)
 
         conds = {
-            "two_lines_three_pieces": checks["lines_before"] == 2 and checks["api_pieces_before"] == 3,
-            "badge_counts_pieces": reads(checks["badge_before"], 3),
-            "one_line_left": checks["lines_after"] == 1 and checks["api_lines_after"] == 1,
+            # The scenario only discriminates when pieces and lines differ.
+            "pieces_exceed_lines": checks["api_pieces_before"] > (checks["api_lines_before"] or 0) >= 2,
+            "dom_lines_match_api": checks["lines_before"] == checks["api_lines_before"],
+            "badge_counts_pieces": reads(checks["badge_before"], checks["api_pieces_before"]),
+            "line_removed": checks["api_lines_after"] is not None
+            and checks["api_lines_after"] < checks["api_lines_before"]
+            and checks["lines_after"] == checks["api_lines_after"],
             "badge_follows_remove": reads(checks["badge_after"], checks["api_pieces_after"]),
         }
         checks["failed_checks"] = [k for k, ok in conds.items() if not ok]
