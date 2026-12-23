@@ -451,6 +451,8 @@ window.productOptionsChanged = function (selectedProduct) {
 // Quantity Sync with productObj
 // ─────────────────────────────────────────────────────────────
 
+let pageProduct;
+
 function getVolumeQuantity() {
   return document.getElementById("volume_discount")?.closest("#product-form")?.querySelector("#product-quantity");
 }
@@ -467,7 +469,7 @@ function syncVolumeDiscount() {
   }
 
   const variantId = main.form.elements.namedItem("product_id").value;
-  const product = window.productObj?.variants?.find(({ id }) => id === variantId) || window.productObj;
+  const product = pageProduct?.variants?.find(({ id }) => id === variantId) || pageProduct;
   const data = {
     variantId,
     quantity: Number(main.value),
@@ -481,6 +483,7 @@ function initProductObjSync() {
   const main = getVolumeQuantity();
 
   if (main) {
+    pageProduct = window.productObj;
     window.addEventListener("vitrin:volume-discount:ready", syncVolumeDiscount);
     syncVolumeDiscount();
 

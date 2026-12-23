@@ -93,28 +93,46 @@ test("color option label shows the active choice on load and after selection", a
   await expect(optionLabel).toHaveText(`${optionName}: ${nextChoice}`);
 });
 
-test("a late volume kit receives the current variant, limit, quantity and price without paid options", async ({ page }) => {
-  await loadTheme(
-    page,
-    `<body data-template="product_details"><form id="product-form">
-      <input id="product-id" name="product_id" value="small" type="hidden">
-      <div data-quantity-wrapper>
-        <div id="volume_discount"></div>
-        <div data-qty-input="product-quantity">
-          <input id="product-quantity" type="number" min="1" max="10" value="1" data-qty-value>
-        </div>
-      </div>
-    </form></body>`
-  );
+const quantityInput = `<div data-qty-input="product-quantity">
+  <input id="product-quantity" type="number" min="1" max="10" value="1" data-qty-value>
+  <button type="button" data-qty-action="increase">+</button>
+</div>`;
 
-  const updates = await page.evaluate(() => {
-    window.productObj = {
-      formatted_price: "79.00 SAR",
-      variants: [
-        { id: "small", formatted_price: "79.00 SAR" },
-        { id: "large", formatted_price: "120.00 SAR", formatted_sale_price: "100.00 SAR" }
-      ]
-    };
+const volumePage = (product, productId) => `<body data-template="product_details">
+  <form id="product-form">
+    <input id="product-id" name="product_id" value="${productId}" type="hidden">
+    <div data-quantity-wrapper><div id="volume_discount"></div>${quantityInput}</div>
+  </form>
+  <div id="quick-view-content"></div>
+  <script>
+    window.productObj = ${JSON.stringify(product)};
+    window.volumeUpdates = [];
+    window.addEventListener("vitrin:volume-discount:update", (event) => window.volumeUpdates.push(event.detail.data));
+  </script>
+</body>`;
+
+const lastVolumeUpdate = (page) => page.evaluate(() => window.volumeUpdates.at(-1));
+
+test("a late volume kit receives the current variant, limit, quantity and price without paid options", async ({
+  page
+}) => {
+  const product = {
+    id: "shirt",
+    formatted_price: "79.00 SAR",
+    variants: [
+      { id: "small", formatted_price: "79.00 SAR" },
+      { id: "large", formatted_price: "120.00 SAR", formatted_sale_price: "100.00 SAR" }
+    ]
+  };
+  await loadTheme(page, volumePage(product, "small"));
+  expect(await lastVolumeUpdate(page)).toEqual({
+    variantId: "small",
+    quantity: 1,
+    maxQuantity: 10,
+    singleUnitPrice: "79.00 SAR"
+  });
+
+  await page.evaluate(() => {
     window.productOptionsChanged({
       id: "large",
       in_stock: true,
@@ -124,19 +142,51 @@ test("a late volume kit receives the current variant, limit, quantity and price 
       media: []
     });
     document.getElementById("product-quantity").value = "3";
-    const received = [];
-    window.addEventListener("vitrin:volume-discount:update", (event) => received.push(event.detail.data));
+    window.volumeUpdates = [];
     window.dispatchEvent(new Event("vitrin:volume-discount:ready"));
-    window.productObj = { formatted_price: "100.00 SAR", variants: null };
-    window.dispatchEvent(new Event("vitrin:volume-discount:ready"));
-    return received;
   });
 
-  const update = { variantId: "large", quantity: 3, maxQuantity: 5, singleUnitPrice: "100.00 SAR" };
-  expect(updates).toEqual([update, update]);
+  expect(await page.evaluate(() => window.volumeUpdates)).toEqual([
+    { variantId: "large", quantity: 3, maxQuantity: 5, singleUnitPrice: "100.00 SAR" }
+  ]);
   await page.evaluate(() => window.productOptionsChanged(null));
   await expect(page.locator("[data-quantity-wrapper]")).toHaveClass(/hidden/);
 });
+
+for (const [name, product, productId, price] of [
+  ["a product without variants", { id: "mug", formatted_price: "100.00 SAR", variants: null }, "mug", "100.00 SAR"],
+  [
+    "the selected variant",
+    {
+      id: "shirt",
+      formatted_price: "79.00 SAR",
+      variants: [{ id: "large", formatted_price: "150.00 SAR", formatted_sale_price: "120.00 SAR" }]
+    },
+    "large",
+    "120.00 SAR"
+  ]
+]) {
+  test(`the volume kit keeps the page price of ${name} while a quick view is open`, async ({ page }) => {
+    await loadTheme(page, volumePage(product, productId));
+
+    await page.evaluate((markup) => {
+      window.productObj = { id: "related", formatted_price: "50.00 SAR", variants: null };
+      document.getElementById("quick-view-content").innerHTML = markup;
+      window.dispatchEvent(new CustomEvent("content:loaded"));
+    }, quantityInput);
+    await page.locator("#quick-view-content [data-qty-action=increase]").click();
+    await expect(page.locator("#quick-view-content [data-qty-value]")).toHaveValue("2");
+
+    const update = { variantId: productId, quantity: 1, maxQuantity: 10, singleUnitPrice: price };
+    expect(await lastVolumeUpdate(page)).toEqual(update);
+
+    await page.evaluate(() => {
+      window.volumeUpdates = [];
+      window.dispatchEvent(new Event("vitrin:volume-discount:ready"));
+    });
+    expect(await page.evaluate(() => window.volumeUpdates)).toEqual([update]);
+  });
+}
 
 test("color option label shows the active choice in dynamically loaded product content", async ({ page }) => {
   await loadTheme(page, productListingPage);
