@@ -188,6 +188,62 @@ for (const [name, product, productId, price] of [
   });
 }
 
+test("the volume kit leaves a paid option out of the price of a product without variants", async ({ page }) => {
+  await loadTheme(page, volumePage({ id: "mug", formatted_price: "100.00 SAR", variants: null }, "mug"));
+
+  await page.evaluate(() =>
+    window.productOptionsChanged({
+      id: "mug",
+      in_stock: true,
+      quantity: 10,
+      formatted_price: "120.00 SAR",
+      media: []
+    })
+  );
+
+  expect((await lastVolumeUpdate(page)).singleUnitPrice).toBe("100.00 SAR");
+});
+
+test("the volume offer hides with the quantity for an out of stock variant and returns for an unlimited one", async ({
+  page
+}) => {
+  const variants = [
+    { id: "small", formatted_price: "79.00 SAR" },
+    { id: "large", formatted_price: "120.00 SAR" }
+  ];
+  await loadTheme(page, volumePage({ id: "shirt", formatted_price: "79.00 SAR", variants }, "small"));
+  const wrapper = page.locator("[data-quantity-wrapper]");
+
+  await page.evaluate(() =>
+    window.productOptionsChanged({
+      id: "large",
+      in_stock: false,
+      quantity: 0,
+      formatted_price: "120.00 SAR",
+      media: []
+    })
+  );
+  await expect(wrapper).toHaveClass(/hidden/);
+
+  await page.evaluate(() =>
+    window.productOptionsChanged({
+      id: "small",
+      in_stock: true,
+      is_infinite: true,
+      quantity: 0,
+      formatted_price: "79.00 SAR",
+      media: []
+    })
+  );
+  await expect(wrapper).not.toHaveClass(/hidden/);
+  expect(await lastVolumeUpdate(page)).toEqual({
+    variantId: "small",
+    quantity: 1,
+    maxQuantity: 100,
+    singleUnitPrice: "79.00 SAR"
+  });
+});
+
 test("color option label shows the active choice in dynamically loaded product content", async ({ page }) => {
   await loadTheme(page, productListingPage);
 
