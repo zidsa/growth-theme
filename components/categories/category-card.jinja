@@ -20,9 +20,22 @@
       <img
         {% if category.image_full_size %}
           src="{{ image_url(category.image_full_size, w=320, q=80, f='auto') }}"
+          srcset="
+            {{ image_url(category.image_full_size, w=320, q=80, f='auto') }} 320w,
+            {{ image_url(category.image_full_size, w=480, q=80, f='auto') }} 480w,
+            {{ image_url(category.image_full_size, w=640, q=80, f='auto') }} 640w,
+            {{ image_url(category.image_full_size, w=768, q=80, f='auto') }} 768w
+          "
         {% else %}
           src="{{ image_url(category.image, w=320, q=80, f='auto') }}"
+          srcset="
+            {{ image_url(category.image, w=320, q=80, f='auto') }} 320w,
+            {{ image_url(category.image, w=480, q=80, f='auto') }} 480w,
+            {{ image_url(category.image, w=640, q=80, f='auto') }} 640w,
+            {{ image_url(category.image, w=768, q=80, f='auto') }} 768w
+          "
         {% endif %}
+        sizes="(min-width: 768px) 33vw, 50vw"
         alt="{{ category.name }}"
         class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
         {% if card_index > 3 %}loading="lazy"{% endif %}
