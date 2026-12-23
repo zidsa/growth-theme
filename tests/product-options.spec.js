@@ -93,6 +93,40 @@ test("color option label shows the active choice on load and after selection", a
   await expect(optionLabel).toHaveText(`${optionName}: ${nextChoice}`);
 });
 
+test("a late volume kit receives the current variant, limit and quantity", async ({ page }) => {
+  await loadTheme(
+    page,
+    `<body data-template="product_details"><form id="product-form">
+      <input id="product-id" name="product_id" value="small" type="hidden">
+      <div data-quantity-wrapper>
+        <div id="volume_discount"></div>
+        <div data-qty-input="product-quantity">
+          <input id="product-quantity" type="number" min="1" max="10" value="1" data-qty-value>
+        </div>
+      </div>
+    </form></body>`
+  );
+
+  const updates = await page.evaluate(() => {
+    window.productOptionsChanged({
+      id: "large",
+      in_stock: true,
+      quantity: 5,
+      formatted_price: "120.00 SAR",
+      media: []
+    });
+    document.getElementById("product-quantity").value = "3";
+    const received = [];
+    window.addEventListener("vitrin:volume-discount:update", (event) => received.push(event.detail.data));
+    window.dispatchEvent(new Event("vitrin:volume-discount:ready"));
+    return received;
+  });
+
+  expect(updates).toEqual([{ variantId: "large", quantity: 3, maxQuantity: 5, singleUnitPrice: "120.00 SAR" }]);
+  await page.evaluate(() => window.productOptionsChanged(null));
+  await expect(page.locator("[data-quantity-wrapper]")).toHaveClass(/hidden/);
+});
+
 test("color option label shows the active choice in dynamically loaded product content", async ({ page }) => {
   await loadTheme(page, productListingPage);
 
