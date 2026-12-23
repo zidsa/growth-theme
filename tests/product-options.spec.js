@@ -93,7 +93,7 @@ test("color option label shows the active choice on load and after selection", a
   await expect(optionLabel).toHaveText(`${optionName}: ${nextChoice}`);
 });
 
-test("a late volume kit receives the current variant, limit and quantity", async ({ page }) => {
+test("a late volume kit receives the current variant, limit, quantity and price without paid options", async ({ page }) => {
   await loadTheme(
     page,
     `<body data-template="product_details"><form id="product-form">
@@ -108,21 +108,32 @@ test("a late volume kit receives the current variant, limit and quantity", async
   );
 
   const updates = await page.evaluate(() => {
+    window.productObj = {
+      formatted_price: "79.00 SAR",
+      variants: [
+        { id: "small", formatted_price: "79.00 SAR" },
+        { id: "large", formatted_price: "120.00 SAR", formatted_sale_price: "100.00 SAR" }
+      ]
+    };
     window.productOptionsChanged({
       id: "large",
       in_stock: true,
       quantity: 5,
-      formatted_price: "120.00 SAR",
+      formatted_price: "140.00 SAR",
+      formatted_sale_price: "120.00 SAR",
       media: []
     });
     document.getElementById("product-quantity").value = "3";
     const received = [];
     window.addEventListener("vitrin:volume-discount:update", (event) => received.push(event.detail.data));
     window.dispatchEvent(new Event("vitrin:volume-discount:ready"));
+    window.productObj = { formatted_price: "100.00 SAR", variants: null };
+    window.dispatchEvent(new Event("vitrin:volume-discount:ready"));
     return received;
   });
 
-  expect(updates).toEqual([{ variantId: "large", quantity: 3, maxQuantity: 5, singleUnitPrice: "120.00 SAR" }]);
+  const update = { variantId: "large", quantity: 3, maxQuantity: 5, singleUnitPrice: "100.00 SAR" };
+  expect(updates).toEqual([update, update]);
   await page.evaluate(() => window.productOptionsChanged(null));
   await expect(page.locator("[data-quantity-wrapper]")).toHaveClass(/hidden/);
 });

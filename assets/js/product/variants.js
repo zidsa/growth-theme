@@ -436,7 +436,6 @@ window.productOptionsChanged = function (selectedProduct) {
   updatePrice(selectedProduct);
   updateProductInfo(selectedProduct);
   updateStockStatus(selectedProduct);
-  variantPrice = selectedProduct.formatted_sale_price || selectedProduct.formatted_price;
   syncVolumeDiscount();
   updateProductImages(selectedProduct);
 
@@ -451,9 +450,6 @@ window.productOptionsChanged = function (selectedProduct) {
 // ─────────────────────────────────────────────────────────────
 // Quantity Sync with productObj
 // ─────────────────────────────────────────────────────────────
-
-// Set on variant change; until then the kit shows the price it was rendered with.
-let variantPrice;
 
 function getVolumeQuantity() {
   return document.getElementById("volume_discount")?.closest("#product-form")?.querySelector("#product-quantity");
@@ -470,11 +466,13 @@ function syncVolumeDiscount() {
     sticky.value = main.value;
   }
 
+  const variantId = main.form.elements.namedItem("product_id").value;
+  const product = window.productObj?.variants?.find(({ id }) => id === variantId) || window.productObj;
   const data = {
-    variantId: main.form.elements.namedItem("product_id").value,
+    variantId,
     quantity: Number(main.value),
     maxQuantity: main.max ? Number(main.max) : undefined,
-    singleUnitPrice: variantPrice
+    singleUnitPrice: product?.formatted_sale_price || product?.formatted_price
   };
   window.dispatchEvent(new CustomEvent("vitrin:volume-discount:update", { detail: { data } }));
 }
