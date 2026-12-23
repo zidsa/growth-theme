@@ -17,6 +17,9 @@ from playwright.sync_api import sync_playwright
 from test_inquiry_728_oos_markup import ROOT, make_env
 
 ORIGIN = "https://store.test"
+IMGS = "a img[src*=\"img.zid.store\"]"
+CARD_SIZES = "(min-width: 768px) 33vw, 50vw"
+TILE_SIZES = "(min-width: 1024px) 320px, (min-width: 768px) 280px, 200px"
 
 
 def image_url(src, w=None, q=None, f=None):
@@ -32,9 +35,11 @@ def render():
             "slug": f"c{i}",
             "name": f"Cat {i}",
             "image": f"img{i}.jpg",
-            "image_full_size": f"full{i}.jpg",
+            # the last card and tile carry only `image`, so the template's else branch renders too
+            **({"image_full_size": f"full{i}.jpg"} if i < 3 else {}),
             "sub_categories": [
-                {"id": 100 + j, "slug": f"s{j}", "name": f"Sub {j}", "image": f"simg{j}.jpg", "image_full_size": f"sfull{j}.jpg"}
+                {"id": 100 + j, "slug": f"s{j}", "name": f"Sub {j}", "image": f"simg{j}.jpg",
+                 **({"image_full_size": f"sfull{j}.jpg"} if j < 2 else {})}
                 for j in range(3)
             ]
             if i == 0
@@ -73,25 +78,32 @@ def measure(browser, html, width, dpr):
     page.route(f"{ORIGIN}/**", lambda r: r.fulfill(content_type="text/html", body=html))
     page.goto(f"{ORIGIN}/categories")
     page.add_style_tag(content=css)
-    imgs = page.locator('a img[src*="full"]')
+    imgs = page.locator(IMGS)
     imgs.first.wait_for()
     page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
-    page.wait_for_function("[...document.querySelectorAll('a img[src*=full]')].every(i => i.complete)")
+    page.wait_for_function(f"[...document.querySelectorAll('{IMGS}')].every(i => i.complete)")
     rows = page.evaluate(
-        """() => [...document.querySelectorAll('a img[src*=full]')].map(i => ({
-            src: i.currentSrc, srcset: i.getAttribute('srcset'),
-            css: i.getBoundingClientRect().width }))"""
+        f"""() => [...document.querySelectorAll('{IMGS}')].map(i => ({{
+            src: i.currentSrc, srcset: i.getAttribute('srcset'), sizes: i.getAttribute('sizes'),
+            css: i.getBoundingClientRect().width }}))"""
     )
     page.close()
     return rows
 
 
-@pytest.mark.parametrize("width,dpr", [(390, 3), (1440, 1)], ids=["iphone-390@3x", "desktop-1440"])
+@pytest.mark.parametrize(
+    "width,dpr", [(390, 3), (900, 2), (1440, 1)], ids=["iphone-390@3x", "tablet-900@2x", "desktop-1440"]
+)
 def test_card_images_cover_their_device_pixels(browser, html, width, dpr):
     rows = measure(browser, html, width, dpr)
-    cards = [r for r in rows if "/sfull" not in r["src"]]
-    tiles = [r for r in rows if "/sfull" in r["src"]]
+    tiles = [r for r in rows if re.search(r"/s(full|img)\d", r["src"])]
+    cards = [r for r in rows if r not in tiles]
     assert len(cards) == 4 and len(tiles) == 3, f"harness did not render 4 cards and 3 tiles: {rows}"
+    assert any("/img3." in r["src"] for r in cards), f"image-only category card not rendered: {[r['src'] for r in cards]}"
+    assert any("/simg2." in r["src"] for r in tiles), f"image-only subcategory tile not rendered: {[r['src'] for r in tiles]}"
+    # sizes is what keeps the pick tight; 100vw or no sizes over-fetches and still covers the card
+    assert {r["sizes"] for r in cards} == {CARD_SIZES}, f"category sizes drifted: {[r['sizes'] for r in cards]}"
+    assert {r["sizes"] for r in tiles} == {TILE_SIZES}, f"subcategory sizes drifted: {[r['sizes'] for r in tiles]}"
     for r in rows:
         # The theme's own cap is 768w (sections/categories.jinja); past that, the largest candidate is fine.
         need = min(r["css"] * dpr, 768)
