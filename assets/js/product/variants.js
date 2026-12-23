@@ -471,6 +471,7 @@ function syncVolumeDiscount() {
   }
 
   const data = {
+    variantId: main.form.elements.namedItem("product_id").value,
     quantity: Number(main.value),
     maxQuantity: main.max ? Number(main.max) : undefined,
     singleUnitPrice: variantPrice
@@ -482,6 +483,7 @@ function initProductObjSync() {
   const main = getVolumeQuantity();
 
   if (main) {
+    window.addEventListener("vitrin:volume-discount:ready", syncVolumeDiscount);
     syncVolumeDiscount();
 
     // A volume row was chosen
