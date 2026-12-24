@@ -492,6 +492,18 @@ function initProductObjSync() {
       main.value = event.detail.data.quantity;
       main.dispatchEvent(new Event("change", { bubbles: true }));
     });
+
+    // The price of the chosen volume row, or of one unit when no row matches
+    window.addEventListener("vitrin:volume-discount:price", (event) => {
+      const { price, priceBefore } = event.detail.data;
+      const stickyPrice = document.querySelector("[data-sticky-cta-price]");
+      const stickyPriceOld = document.querySelector("[data-sticky-cta-price-old]");
+      if (stickyPrice) stickyPrice.textContent = price;
+      if (stickyPriceOld) {
+        stickyPriceOld.textContent = priceBefore || "";
+        stickyPriceOld.classList.toggle("hidden", !priceBefore);
+      }
+    });
   }
 
   // Update productObj.selected_quantity when quantity changes

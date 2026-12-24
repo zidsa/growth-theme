@@ -244,6 +244,48 @@ test("the volume offer hides with the quantity for an out of stock variant and r
   });
 });
 
+test("the sticky bar shows the prices sent by the volume box", async ({ page }) => {
+  const product = { id: "mug", formatted_price: "100.00 SAR", variants: null };
+  await loadTheme(
+    page,
+    volumePage(product, "mug").replace(
+      "</body>",
+      `<style>.hidden { display: none }</style>
+       <div data-sticky-cta>
+         <span data-sticky-cta-price>${product.formatted_price}</span>
+         <span class="hidden" data-sticky-cta-price-old></span>
+       </div></body>`
+    )
+  );
+  const sendPrice = (data) =>
+    page.evaluate(
+      (detail) => {
+        window.dispatchEvent(new CustomEvent("vitrin:volume-discount:price", { detail }));
+      },
+      { data }
+    );
+  const price = page.locator("[data-sticky-cta-price]");
+  const oldPrice = page.locator("[data-sticky-cta-price-old]");
+
+  await sendPrice({ price: "255.00 SAR", priceBefore: "300.00 SAR" });
+  await expect(price).toHaveText("255.00 SAR");
+  await expect(oldPrice).toBeVisible();
+  await expect(oldPrice).toHaveText("300.00 SAR");
+
+  await sendPrice({ price: "100.00 SAR" });
+  await expect(price).toHaveText("100.00 SAR");
+  await expect(oldPrice).toBeHidden();
+
+  // A variant without an offer sends no price, so the old one must not stay
+  await sendPrice({ price: "255.00 SAR", priceBefore: "300.00 SAR" });
+  await page.evaluate(() => {
+    const selectedProduct = { formatted_price: "90.00 SAR", in_stock: true };
+    window.dispatchEvent(new CustomEvent("product:variant-changed", { detail: { selectedProduct } }));
+  });
+  await expect(price).toHaveText("90.00 SAR");
+  await expect(oldPrice).toBeHidden();
+});
+
 test("color option label shows the active choice in dynamically loaded product content", async ({ page }) => {
   await loadTheme(page, productListingPage);
 
