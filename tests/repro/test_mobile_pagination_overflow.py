@@ -1,0 +1,53 @@
+"""Store 3058705 repro: the /products/ pagination row must not make 360/375px phones scroll sideways.
+
+Renders the real templates/products.jinja with the plain-Jinja2 harness of
+test_inquiry_728_oos_markup.py and loads it with the built assets/styles.css in Chromium.
+
+Run: npm run build:css && uv run --with jinja2 --with pytest --with playwright \\
+     python -m pytest tests/repro/test_mobile_pagination_overflow.py -q
+"""
+import pytest
+from playwright.sync_api import sync_playwright
+
+from test_inquiry_728_oos_markup import ROOT, make_env
+
+ORIGIN = "https://store.test"
+
+
+class Url:
+    def include_query_params(self, **k):
+        return "/products?" + "&".join(f"{a}={b}" for a, b in k.items())
+
+
+def render(lang, direction):
+    return make_env().get_template("templates/products.jinja").render(
+        products={"results": [], "count": 240, "page": 3},
+        store={"name": "Test Store", "settings": {}},
+        session={"lang": lang, "template": "products", "query_params": {}, "url": Url(),
+                 "locale": {"language": {"direction": direction}}},
+    )
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome")
+        yield b
+        b.close()
+
+
+@pytest.mark.parametrize("lang,direction", [("ar", "rtl"), ("en", "ltr")])
+@pytest.mark.parametrize("width", [360, 375])
+def test_products_page_does_not_scroll_sideways(browser, width, lang, direction):
+    html = render(lang, direction)
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    page.route(f"{ORIGIN}/**", lambda r: r.fulfill(content_type="text/html", body=html))
+    page.goto(f"{ORIGIN}/products")
+    page.add_style_tag(content=(ROOT / "assets/styles.css").read_text())
+    row = page.locator("#product-pagination ul.md\\:hidden")
+    assert row.locator("li").count() == 7, "harness did not render the 7-item mobile row"
+    box = row.bounding_box()
+    scroll = page.evaluate("document.documentElement.scrollWidth")
+    page.close()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= width, f"row spans {box} at {width}px"
+    assert scroll <= width, f"page scrolls sideways: scrollWidth {scroll} > {width}"
