@@ -223,11 +223,13 @@
               class="grid w-full items-center gap-2 {{ "hidden" if not product.in_stock }}"
               data-quantity-wrapper
             >
+              {% include 'vitrin:products/volume_discount.jinja' %}
               <label
                 for="product-quantity"
                 class="form-label"
                 >{{ _('Quantity') }}</label>
-              {% with id='product-quantity', quantity=1, min=1, max=product.quantity if not product.is_infinite and product.quantity > 0 else (1 if can_preorder else none), sync_target='sticky-qty' %}
+              {% set quantity_product = selected_product if product.bundle_offer and product.bundle_offer.bundle_mode == 'volume' else product %}
+              {% with id='product-quantity', quantity=1, min=1, max=quantity_product.quantity if not quantity_product.is_infinite and quantity_product.quantity > 0 else (1 if can_preorder else none), sync_target='sticky-qty' %}
                 {% include 'components/ui/quantity-input.jinja' %}
               {% endwith %}
             </div>

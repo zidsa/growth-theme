@@ -132,6 +132,7 @@ function handleVariantChange(event) {
 
   if (stickyPriceEl) {
     stickyPriceEl.textContent = selectedProduct.formatted_sale_price || selectedProduct.formatted_price;
+    document.querySelector("[data-sticky-cta-price-old]")?.classList.add("hidden");
   }
 
   if (stickyOptionsEl && selectedProduct.attributes) {

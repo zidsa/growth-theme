@@ -436,6 +436,7 @@ window.productOptionsChanged = function (selectedProduct) {
   updatePrice(selectedProduct);
   updateProductInfo(selectedProduct);
   updateStockStatus(selectedProduct);
+  syncVolumeDiscount();
   updateProductImages(selectedProduct);
 
   // Dispatch custom event for other scripts
@@ -450,13 +451,72 @@ window.productOptionsChanged = function (selectedProduct) {
 // Quantity Sync with productObj
 // ─────────────────────────────────────────────────────────────
 
+let pageProduct;
+
+function getVolumeQuantity() {
+  return document.getElementById("volume_discount")?.closest("#product-form")?.querySelector("#product-quantity");
+}
+
+// Tell the volume discount kit (and the sticky input) about the current quantity
+function syncVolumeDiscount() {
+  const main = getVolumeQuantity();
+  if (!main) return;
+
+  const sticky = document.getElementById("sticky-qty");
+  if (sticky) {
+    sticky.max = main.max;
+    sticky.value = main.value;
+  }
+
+  const variantId = main.form.elements.namedItem("product_id").value;
+  const product = pageProduct?.variants?.find(({ id }) => id === variantId) || pageProduct;
+  const data = {
+    variantId,
+    quantity: Number(main.value),
+    maxQuantity: main.max ? Number(main.max) : undefined,
+    singleUnitPrice: product?.formatted_sale_price || product?.formatted_price
+  };
+  window.dispatchEvent(new CustomEvent("vitrin:volume-discount:update", { detail: { data } }));
+}
+
 function initProductObjSync() {
+  const main = getVolumeQuantity();
+
+  if (main) {
+    pageProduct = window.productObj;
+    window.addEventListener("vitrin:volume-discount:ready", syncVolumeDiscount);
+    syncVolumeDiscount();
+
+    // A volume row was chosen
+    window.addEventListener("vitrin:volume-discount:selected", (event) => {
+      main.value = event.detail.data.quantity;
+      main.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    // The price of the chosen volume row, or of one unit when no row matches
+    window.addEventListener("vitrin:volume-discount:price", (event) => {
+      const { price, priceBefore } = event.detail.data;
+      const stickyPrice = document.querySelector("[data-sticky-cta-price]");
+      const stickyPriceOld = document.querySelector("[data-sticky-cta-price-old]");
+      if (stickyPrice) stickyPrice.textContent = price;
+      if (stickyPriceOld) {
+        stickyPriceOld.textContent = priceBefore || "";
+        stickyPriceOld.classList.toggle("hidden", !priceBefore);
+      }
+    });
+  }
+
   // Update productObj.selected_quantity when quantity changes
   // Button handlers are managed by qty-input.js
   document.addEventListener("qty:change", (e) => {
-    if (e.detail?.id === "product-quantity" && window.productObj?.selected_product) {
+    const id = e.detail?.id;
+    if (main && id === "sticky-qty") main.value = e.detail.value;
+    else if (id !== "product-quantity") return;
+
+    if (window.productObj?.selected_product) {
       window.productObj.selected_product.selected_quantity = Number(e.detail.value) || 1;
     }
+    syncVolumeDiscount();
   });
 }
 
