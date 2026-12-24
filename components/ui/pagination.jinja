@@ -18,7 +18,7 @@
 {% macro PaginationContent(class='') -%}
   <ul
     data-slot="pagination-content"
-    class="{{ class }} relative flex items-center justify-center gap-2.5"
+    class="{{ class }} relative flex items-center justify-center md:gap-2.5"
   >
     {{ caller() }}
   </ul>
