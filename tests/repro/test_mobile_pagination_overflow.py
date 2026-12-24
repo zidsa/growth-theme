@@ -19,8 +19,11 @@ class Url:
         return "/products?" + "&".join(f"{a}={b}" for a, b in k.items())
 
 
-def render(lang, direction):
-    return make_env().get_template("templates/products.jinja").render(
+def render(lang, direction, translate=None):
+    env = make_env()
+    if translate:
+        env.globals["_"] = lambda s, *a, **k: translate(s, s)
+    return env.get_template("templates/products.jinja").render(
         products={"results": [], "count": 240, "page": 3},
         store={"name": "Test Store", "settings": {}},
         session={"lang": lang, "template": "products", "query_params": {}, "url": Url(),
@@ -51,3 +54,15 @@ def test_products_page_does_not_scroll_sideways(browser, width, lang, direction)
     page.close()
     assert box["x"] >= 0 and box["x"] + box["width"] <= width, f"row spans {box} at {width}px"
     assert scroll <= width, f"page scrolls sideways: scrollWidth {scroll} > {width}"
+
+
+@pytest.mark.parametrize("width", [768, 1280])
+def test_desktop_row_keeps_its_gap(browser, width):
+    html = render("en", "ltr")
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    page.route(f"{ORIGIN}/**", lambda r: r.fulfill(content_type="text/html", body=html))
+    page.goto(f"{ORIGIN}/products")
+    page.add_style_tag(content=(ROOT / "assets/styles.css").read_text())
+    gap = page.locator("#product-pagination ul.md\\:flex").evaluate("e => getComputedStyle(e).columnGap")
+    page.close()
+    assert gap == "10px", f"desktop pagination gap is {gap} at {width}px"
