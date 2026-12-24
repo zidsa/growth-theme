@@ -14,7 +14,7 @@
 import { showSpinner, hideSpinner } from "../utils/loading.js";
 import { dispatch } from "../utils/events.js";
 import { requestRequiredCustomerLocation } from "../utils/customer-location.js";
-import { refreshBadge } from "./badge.js";
+import { cartPieces, refreshBadge } from "./badge.js";
 
 // Track initialized buttons
 const initialized = new WeakSet();
@@ -222,27 +222,43 @@ function showAddButton(productId) {
 }
 
 /**
- * Find cart item by product ID
- * @param {string} productId - Product ID to find
- * @param {Object} cart - Optional cart object (if not provided, will fetch)
- * @returns {Object} - { cartItem, cart } - both the found item and the cart data
+ * Cart lines of a product. An offer can split one product into several lines
+ * (discounted and full price units).
  */
-async function findCartItem(productId, cart) {
-  const cartData = cart || (await window.zid.cart.get());
-  if (!cartData?.products) return { cartItem: null, cart: cartData };
-
+function findCartLines(productId, cart) {
   const normalize = (id) =>
     String(id || "")
       .replace(/-/g, "")
       .toLowerCase();
   const targetId = normalize(productId);
 
-  const cartItem = cartData.products.find((item) => {
-    const id = item.product?.id || item.product_id;
-    return normalize(id) === targetId;
-  });
+  return (cart?.products || []).filter((item) => normalize(item.product?.id || item.product_id) === targetId);
+}
 
-  return { cartItem, cart: cartData };
+/**
+ * Set a product's total quantity across all its cart lines
+ */
+async function setCartQuantity(productId, quantity) {
+  let lines = findCartLines(productId, await window.zid.cart.get());
+  if (!lines.length) throw new Error("Item not in cart");
+
+  // Offers are re-applied after every write, so read the lines again before the next one
+  for (let writes = lines.length; writes > 0 && lines.length; writes--) {
+    const [line, ...others] = lines;
+    const lineQuantity = quantity - cartPieces({ products: others });
+
+    if (lineQuantity > 0) {
+      await window.zid.cart.updateProduct(
+        { product_id: line.id, quantity: lineQuantity },
+        { showErrorNotification: true }
+      );
+      return;
+    }
+
+    await window.zid.cart.removeProduct({ product_id: line.id }, { showErrorNotification: true });
+    if (lineQuantity === 0) return;
+    lines = findCartLines(productId, await window.zid.cart.get());
+  }
 }
 
 /**
@@ -259,10 +275,7 @@ async function handleQtyRemove(wrapper) {
   if (input) input.disabled = true;
 
   try {
-    const { cartItem } = await findCartItem(productId);
-    if (!cartItem) throw new Error("Item not in cart");
-
-    await window.zid.cart.removeProduct({ product_id: cartItem.id }, { showErrorNotification: true });
+    await setCartQuantity(productId, 0);
 
     dispatch("cart:updated", { productId, action: "remove" });
     showAddButton(productId);
@@ -291,10 +304,7 @@ async function handleQtyChange(wrapper, newQty) {
   if (input) input.disabled = true;
 
   try {
-    const { cartItem } = await findCartItem(productId);
-    if (!cartItem) throw new Error("Item not in cart");
-
-    await window.zid.cart.updateProduct({ product_id: cartItem.id, quantity: newQty }, { showErrorNotification: true });
+    await setCartQuantity(productId, newQty);
 
     dispatch("cart:updated", { productId, action: "update", quantity: newQty });
     // Fetch updated cart once for badge refresh
@@ -385,20 +395,9 @@ async function syncCartState(cart) {
     const cartData = cart || (await window.zid.cart.get());
     if (!cartData?.products?.length) return;
 
-    const normalize = (id) =>
-      String(id || "")
-        .replace(/-/g, "")
-        .toLowerCase();
-
-    cartData.products.forEach((item) => {
-      const productId = item.product?.id || item.product_id;
-      const qty = item.quantity || 1;
-
-      document.querySelectorAll("[data-product-card]").forEach((card) => {
-        if (normalize(card.dataset.productCard) === normalize(productId)) {
-          showQuantityInput(card.dataset.productCard, qty);
-        }
-      });
+    document.querySelectorAll("[data-product-card]").forEach((card) => {
+      const lines = findCartLines(card.dataset.productCard, cartData);
+      if (lines.length) showQuantityInput(card.dataset.productCard, cartPieces({ products: lines }));
     });
   } catch (err) {
     console.error("[Cart] Sync cart state failed:", err);

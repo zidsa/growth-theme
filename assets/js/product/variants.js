@@ -451,6 +451,8 @@ window.productOptionsChanged = function (selectedProduct) {
 // Quantity Sync with productObj
 // ─────────────────────────────────────────────────────────────
 
+let pageProduct;
+
 function getVolumeQuantity() {
   return document.getElementById("volume_discount")?.closest("#product-form")?.querySelector("#product-quantity");
 }
@@ -467,7 +469,7 @@ function syncVolumeDiscount() {
   }
 
   const variantId = main.form.elements.namedItem("product_id").value;
-  const product = window.productObj?.variants?.find(({ id }) => id === variantId) || window.productObj;
+  const product = pageProduct?.variants?.find(({ id }) => id === variantId) || pageProduct;
   const data = {
     variantId,
     quantity: Number(main.value),
@@ -481,6 +483,7 @@ function initProductObjSync() {
   const main = getVolumeQuantity();
 
   if (main) {
+    pageProduct = window.productObj;
     window.addEventListener("vitrin:volume-discount:ready", syncVolumeDiscount);
     syncVolumeDiscount();
 
@@ -488,6 +491,18 @@ function initProductObjSync() {
     window.addEventListener("vitrin:volume-discount:selected", (event) => {
       main.value = event.detail.data.quantity;
       main.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    // The price of the chosen volume row, or of one unit when no row matches
+    window.addEventListener("vitrin:volume-discount:price", (event) => {
+      const { price, priceBefore } = event.detail.data;
+      const stickyPrice = document.querySelector("[data-sticky-cta-price]");
+      const stickyPriceOld = document.querySelector("[data-sticky-cta-price-old]");
+      if (stickyPrice) stickyPrice.textContent = price;
+      if (stickyPriceOld) {
+        stickyPriceOld.textContent = priceBefore || "";
+        stickyPriceOld.classList.toggle("hidden", !priceBefore);
+      }
     });
   }
 
