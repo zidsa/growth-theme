@@ -208,7 +208,7 @@ class SearchManager {
   }
 
   renderPrice(product) {
-    const fromPrefix = product.hasOptions ? "From " : "";
+    const fromPrefix = product.hasOptions ? `${window.productTranslations?.from || "From"} ` : "";
 
     if (product.salePrice) {
       return `
