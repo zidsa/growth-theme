@@ -43,6 +43,10 @@ Each: promise, harm if broken, tool and why.
   is present (cards = results, products section absent without results, stars = rating, 1 video
   element and overlay only without autoplay, blank CTA text renders nothing). Harm: empty headings,
   broken cards, wrong ratings. Tool: exhaustive small counts and flag grids.
+- **P8-product-card-lcp** (`components/products/product-card` via `sections/products`). Promise:
+  card image `loading=lazy` iff card index > 3, `fetchpriority=high` iff first card of an order<=2
+  section, never both. Harm: the LCP card image is lazy-loaded (slow mobile LCP). Tool: exhaustive
+  3 layouts x order 1..3 x 6 cards.
 - **P4-no-empty-href** (`sections/hero`, `call-to-action`, `countdown`, `carousel`, `gallery`).
   Promise: a rendered button never links to `href=""`. Harm: click reloads the page. Tool: render
   with the schema-default (empty) `button_url`.

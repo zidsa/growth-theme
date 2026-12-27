@@ -291,6 +291,18 @@ def p3_data_present():
     report("P3d-element-iff-data", ce)
 
 
+# ── P8 product card LCP hints ───────────────────────────────────────────────
+def p8_product_card_lcp():
+    """Product card img: lazy iff index > 3; fetchpriority=high iff first card of an order<=2 section."""
+    ce = []
+    for layout, order in itertools.product(("carousel", "grid", "list"), (1, 2, 3)):
+        d = Dom(section_html("products", {"products": {"results": [product(i) for i in range(6)]}, "layout": layout}, order=order))
+        for i, (_, a) in enumerate(d.q("img")):
+            if (a.get("loading") == "lazy") != (i > 3) or (a.get("fetchpriority") == "high") != (i == 0 and order <= 2):
+                ce.append(f"products layout={layout} order={order} card={i}: {a.get('loading')}/{a.get('fetchpriority')}")
+    report("P8-product-card-lcp", ce)
+
+
 # ── P4 links: a rendered CTA never has an empty href ────────────────────────
 def p4_empty_href():
     """Every merchant-configurable CTA with its schema-default (empty) url must not render href=""."""
@@ -323,7 +335,8 @@ def p5_single_h1():
 
 PROPS = {"P1-escaping": p1_escaping, "P2-countdown-literal": p2_countdown_literal, "P3a-hero-flags": p3_hero,
          "P3b-carousel-flags": p3_carousel, "P3c-gallery-count": p3_gallery, "P3d-element-iff-data": p3_data_present,
-         "P4-no-empty-href": p4_empty_href, "P5-single-h1": p5_single_h1}
+         "P4-no-empty-href": p4_empty_href, "P5-single-h1": p5_single_h1,
+         "P8-product-card-lcp": p8_product_card_lcp}
 
 if __name__ == "__main__":
     want = sys.argv[1:] or list(PROPS)
