@@ -1,7 +1,7 @@
 ---
 name: formal-search-category
 description: Formal properties for growth-theme's search/category group - card links, attribute escaping, listing counts, filter URL building, price-slider bounds and filter request ordering. Use when changing templates/products|category|brand|brands|categories, components/categories, components/brands or js/features/{search,price-slider,product-filter}.
-sync-commit: 71d0ac3b996cdebd9052461559e7e07fe9a5ecbc
+sync-commit: cd16c7ac01235def0c7e407fe14046028d8bb3f4
 ---
 
 # formal-search-category
