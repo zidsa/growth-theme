@@ -8,3 +8,4 @@ P4-no-empty-href finding 2
 P5-single-h1 finding 2
 P6-countdown-never-negative holds
 P7-countdown-expired-at-load finding 4
+P8-product-card-lcp holds
