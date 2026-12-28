@@ -1164,6 +1164,12 @@ msgstr "لا توجد ماركات"
 msgid "1 product"
 msgstr "1 منتج"
 
+msgid "Other"
+msgstr "أخرى"
+
+msgid "({count} cities)"
+msgstr "(عدد المدن: {count})"
+
 msgid "No products found in this brand"
 msgstr "لا توجد منتجات في هذه الماركة"
 
