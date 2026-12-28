@@ -59,11 +59,13 @@ function initCitiesDialog() {
 
   function renderCities(container, emptyEl, cities, searchTerm = "") {
     if (!container) return;
+    const otherLabel = container.dataset.otherLabel || "Other";
+    const countPattern = container.dataset.citiesCountPattern || "({count} cities)";
 
     // Group cities by country
     const grouped = {};
     cities.forEach((city) => {
-      const countryName = city.country?.name || city.country_name || "Other";
+      const countryName = city.country?.name || city.country_name || otherLabel;
       if (!grouped[countryName]) {
         grouped[countryName] = [];
       }
@@ -108,7 +110,7 @@ function initCitiesDialog() {
     // Render grouped cities
     countryKeys.forEach((country) => {
       const citiesList = filteredGroups[country];
-      const cityCount = citiesList.length;
+      const cityCount = countPattern.replace("{count}", citiesList.length);
 
       const sectionEl = document.createElement("div");
       sectionEl.setAttribute("data-country-section", "");
@@ -122,7 +124,7 @@ function initCitiesDialog() {
         headerEl.className = "mb-3 flex items-center gap-2";
         headerEl.innerHTML = `
           <span class="text-foreground text-sm font-semibold">${country}</span>
-          <span class="text-muted-foreground text-xs">(${cityCount} cities)</span>
+          <span class="text-muted-foreground text-xs">${cityCount}</span>
         `;
 
         // Tags wrapper
@@ -154,7 +156,7 @@ function initCitiesDialog() {
         triggerEl.innerHTML = `
           <div class="flex items-center gap-2">
             <span class="text-foreground text-sm font-semibold">${country}</span>
-            <span class="text-muted-foreground text-xs">(${cityCount} cities)</span>
+            <span class="text-muted-foreground text-xs">${cityCount}</span>
           </div>
           <span class="text-foreground flex size-10 shrink-0 items-center justify-center rounded bg-white/10 backdrop-blur-sm">
             <svg class="size-6 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-country-icon>
