@@ -157,5 +157,5 @@ ignoring case), `city-tags-innerhtml` (city tags via `innerHTML`). Each turns th
 ## Not covered
 
 Vitrin-side data (what the API returns, slug redirects), the platform `el-disclosure` toggle, server-side caching, real
-clipboard permissions, RTL layout and visual fit (use `verify-content-pages` screenshots), and the English literals in
-the dialog (noted in finding 3, not asserted).
+clipboard permissions, RTL layout and visual fit (use `verify-content-pages` screenshots), and the dialog's translated
+group label and count text (`tests/repro/test_inquiry_1116_cities_dialog_label.py` pins those, not `check.sh`).
