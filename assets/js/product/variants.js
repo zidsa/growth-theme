@@ -12,6 +12,7 @@
  */
 
 import { escapeAttr } from "../utils/escape.js";
+import { maxQuantity } from "../utils/quantity.js";
 
 const GALLERY_ID = "product-gallery";
 
@@ -175,19 +176,18 @@ function updateQuantitySelector(selectedProduct) {
   const quantityEl = document.querySelector("#product-quantity");
   if (!quantityEl) return;
 
-  let maxQuantity = selectedProduct.is_infinite ? 100 : selectedProduct.quantity;
-  maxQuantity = Math.min(maxQuantity, 100);
+  const limit = maxQuantity(selectedProduct);
 
   if (quantityEl.tagName === "SELECT") {
-    // Rebuild select options
+    // One <option> per unit, so the list stops at 100
     let options = "";
-    for (let i = 1; i <= maxQuantity; i++) {
+    for (let i = 1; i <= Math.min(limit, 100); i++) {
       options += `<option value="${i}"${i === 1 ? " selected" : ""}>${i}</option>`;
     }
     quantityEl.innerHTML = options;
   } else if (quantityEl.tagName === "INPUT" && window.updateQtyMax) {
     // Delegate to qty-input.js
-    window.updateQtyMax("product-quantity", maxQuantity);
+    window.updateQtyMax("product-quantity", limit);
   }
 }
 
