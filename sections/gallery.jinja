@@ -11,6 +11,7 @@
     {% if settings.gallery %}
       {% set item_count = settings.gallery | length %}
       {% set is_square = settings.image_ratio == 'square' %}
+      {% set is_original = settings.image_ratio == 'original' %}
       {% set is_title_below = settings.title_position == 'below' %}
       {# Without a column count the number of images picks the layout #}
       {% set columns_mobile = settings.columns_mobile | default(0) | int %}
@@ -19,15 +20,16 @@
       {# Blank keeps the theme's own value, 0 is a real gap or radius #}
       {% set image_height = settings.image_height | default(0) | int %}
       {% set image_gap = settings.image_gap | default(-1) | int(-1) %}
+      {% set image_row_gap = settings.image_row_gap | default(-1) | int(-1) %}
       {% set image_radius = settings.image_radius | default(-1) | int(-1) %}
       {% if has_columns %}
         {% set columns_mobile = columns_mobile or [columns_desktop, 2] | min %}
         {% set columns_desktop = columns_desktop or 4 %}
       {% endif %}
       <div
-        class="{% if has_columns %}grid grid-cols-[repeat(var(--columns-mobile),minmax(0,1fr))] gap-4 md:grid-cols-[repeat(var(--columns-desktop),minmax(0,1fr))] [&_.media-wrap]:aspect-[4/3]{% else %}grid grid-cols-2 gap-4 md:grid-cols-4 [&_.media-wrap]:aspect-[4/3] [&[data-items-count='1']]:grid-cols-1 [&[data-items-count='1']]:md:grid-cols-2 [&[data-items-count='2']]:grid-cols-1 [&[data-items-count='2']]:md:grid-cols-2 [&[data-items-count='3']]:auto-rows-[153px] [&[data-items-count='3']]:grid-cols-2 [&[data-items-count='3']]:md:auto-rows-[314px] [&[data-items-count='3']_.media-wrap]:aspect-auto [&[data-items-count='3']_.media-wrap]:h-full [&[data-items-count='3']_.media-wrap]:w-full [&[data-items-count='3']>*:first-child]:col-span-2 [&[data-items-count='3']>*:first-child]:row-span-2 [&[data-items-count='4']]:grid-cols-1 [&[data-items-count='4']]:md:grid-cols-2 [&[data-items-count='5']]:auto-rows-[153px] [&[data-items-count='5']]:grid-cols-2 [&[data-items-count='5']]:md:auto-rows-[314px] [&[data-items-count='5']]:md:grid-cols-4 [&[data-items-count='5']_.media-wrap]:aspect-auto [&[data-items-count='5']_.media-wrap]:h-full [&[data-items-count='5']_.media-wrap]:w-full [&[data-items-count='5']>*:first-child]:col-span-2 [&[data-items-count='5']>*:first-child]:row-span-2{% endif %}{% if image_height > 0 %} [&_.media-wrap]:!aspect-auto [&_.media-wrap]:!h-(--image-height){% elif is_square and (has_columns or item_count not in [3, 5]) %} [&_.media-wrap]:!aspect-square{% endif %}"
-        {% if has_columns or image_height > 0 or image_gap >= 0 %}
-          style="{% if has_columns %}--columns-mobile: {{ columns_mobile }}; --columns-desktop: {{ columns_desktop }};{% endif %}{% if image_height > 0 %}--image-height: {{ image_height }}px;{% endif %}{% if image_gap >= 0 %}gap: {{ image_gap }}px;{% endif %}"
+        class="{% if has_columns %}grid grid-cols-[repeat(var(--columns-mobile),minmax(0,1fr))] gap-4 md:grid-cols-[repeat(var(--columns-desktop),minmax(0,1fr))] [&_.media-wrap]:aspect-[4/3]{% else %}grid grid-cols-2 gap-4 md:grid-cols-4 [&_.media-wrap]:aspect-[4/3] [&[data-items-count='1']]:grid-cols-1 [&[data-items-count='1']]:md:grid-cols-2 [&[data-items-count='2']]:grid-cols-1 [&[data-items-count='2']]:md:grid-cols-2 [&[data-items-count='3']]:auto-rows-[153px] [&[data-items-count='3']]:grid-cols-2 [&[data-items-count='3']]:md:auto-rows-[314px] [&[data-items-count='3']_.media-wrap]:aspect-auto [&[data-items-count='3']_.media-wrap]:h-full [&[data-items-count='3']_.media-wrap]:w-full [&[data-items-count='3']>*:first-child]:col-span-2 [&[data-items-count='3']>*:first-child]:row-span-2 [&[data-items-count='4']]:grid-cols-1 [&[data-items-count='4']]:md:grid-cols-2 [&[data-items-count='5']]:auto-rows-[153px] [&[data-items-count='5']]:grid-cols-2 [&[data-items-count='5']]:md:auto-rows-[314px] [&[data-items-count='5']]:md:grid-cols-4 [&[data-items-count='5']_.media-wrap]:aspect-auto [&[data-items-count='5']_.media-wrap]:h-full [&[data-items-count='5']_.media-wrap]:w-full [&[data-items-count='5']>*:first-child]:col-span-2 [&[data-items-count='5']>*:first-child]:row-span-2{% endif %}{% if image_height > 0 %} [&_.media-wrap]:!aspect-auto [&_.media-wrap]:!h-(--image-height){% elif is_square and (has_columns or item_count not in [3, 5]) %} [&_.media-wrap]:!aspect-square{% elif is_original and (has_columns or item_count not in [3, 5]) %} items-start [&_.media-wrap]:!aspect-auto{% endif %}"
+        {% if has_columns or image_height > 0 or image_gap >= 0 or image_row_gap >= 0 %}
+          style="{% if has_columns %}--columns-mobile: {{ columns_mobile }}; --columns-desktop: {{ columns_desktop }};{% endif %}{% if image_height > 0 %}--image-height: {{ image_height }}px;{% endif %}{% if image_gap >= 0 %}gap: {{ image_gap }}px;{% endif %}{% if image_row_gap >= 0 %}row-gap: {{ image_row_gap }}px;{% endif %}"
         {% endif %}
         data-items-count="{{ item_count }}"
       >

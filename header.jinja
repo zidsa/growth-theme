@@ -1,6 +1,14 @@
+{% set header_background = settings.header_background_color %}
+{% set header_text = settings.header_text_color %}
 <div class="sticky top-0 z-50">
   {% include 'components/header-announcement-bar.jinja' %}
-  <header class="bg-secondary border-border-light border-b px-4 py-3 md:px-16 md:py-4">
+  <header
+    class="bg-secondary border-border-light border-b px-4 py-3 md:px-16 md:py-4"
+    {% if header_background or header_text %}
+      style="{% if header_background %}background-color: {{ header_background | e }}; border-color: {{ header_background | e }};{% endif %}{% if header_text %}color: {{ header_text | e }}; --foreground: {{ header_text | e }}{% endif %}"
+      data-custom-colors
+    {% endif %}
+  >
     <nav class="theme-container relative flex items-center justify-between">
       {% include 'components/header/mobile-drawer.jinja' %}
       <div class="flex items-center gap-8">

@@ -1,6 +1,11 @@
+{% set footer_background = settings.colors_background_color %}
+{% set footer_text = settings.colors_text_color %}
 <footer
   id="footer"
   class="bg-secondary px-4 py-8 md:px-16 md:py-16"
+  {% if footer_background or footer_text %}
+    style="{% if footer_background %}background-color: {{ footer_background | e }};{% endif %}{% if footer_text %}color: {{ footer_text | e }}; --foreground: {{ footer_text | e }}; --muted: {{ footer_text | e }}{% endif %}"
+  {% endif %}
 >
   <div class="theme-container">
     <div class="grid grid-cols-1 gap-8 md:grid-cols-[repeat(auto-fit,minmax(250px,1fr))]">

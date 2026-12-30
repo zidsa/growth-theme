@@ -609,3 +609,13 @@
     margin: 0;
   }
 } /* end @layer components */
+
+/* A header with its own text color: menus, search and popups keep the page's. */
+:root {
+  --page-foreground: var(--foreground);
+}
+
+[data-custom-colors] .bg-background {
+  --foreground: var(--page-foreground);
+  color: var(--page-foreground);
+}

@@ -157,6 +157,13 @@
             "ar": "مربع",
             "en": "Square"
           }
+        },
+        {
+          "value": "original",
+          "label": {
+            "ar": "الأبعاد الأصلية للصورة",
+            "en": "Original image shape"
+          }
         }
       ]
     },
@@ -174,6 +181,14 @@
       "label": {
         "ar": "المسافة بين الصور (بكسل)",
         "en": "Space Between Images (px)"
+      }
+    },
+    {
+      "id": "image_row_gap",
+      "type": "number",
+      "label": {
+        "ar": "المسافة بين الصفوف (بكسل، فارغ: نفس المسافة بين الصور)",
+        "en": "Space between rows (px, blank: same as between images)"
       }
     },
     {

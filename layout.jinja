@@ -69,7 +69,7 @@
     <link
       rel="stylesheet"
       type="text/css"
-      href="{{ 'styles.css?v=9.52.5' | asset_url }}"
+      href="{{ 'styles.css?v=9.52.6' | asset_url }}"
     />
 
     {# TailwindPlus Elements - pinned version for better caching #}
@@ -163,7 +163,7 @@
        Raise ?v= here, in templates/cart.jinja and templates/shipping_payment.jinja whenever the JS changes: deploys reuse the platform's version, so without it the CDN and browsers keep the old file (tests/repro/test_asset_version.py checks this). #}
     <script
       defer
-      src="{{ 'dist/theme.js?v=9.52.5' | asset_url }}"
+      src="{{ 'dist/theme.js?v=9.52.6' | asset_url }}"
     ></script>
 
     {% vitrin_body %}

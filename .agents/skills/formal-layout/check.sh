@@ -48,6 +48,7 @@ main-nav ok violations=0
 metafields finding violations=1
 notify-snippet ok templates=5
 mobile-drawer ok violations=0
+opt-in-colors ok violations=0
 pagination ok violations=0
 phone-input ok violations=0
 quantity-input ok violations=0
