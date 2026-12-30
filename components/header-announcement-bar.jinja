@@ -8,9 +8,14 @@
         {% set ns.texts = ns.texts + [item.text] %}
       {% endif %}
     {% endfor %}
+    {% set bar_background = settings.announcement_bar_background_color %}
+    {% set bar_text = settings.announcement_bar_text_color %}
 
     <div
       class="bg-primary text-primary-foreground overflow-hidden"
+      {% if bar_background or bar_text %}
+        style="{% if bar_background %}background-color: {{ bar_background | e }};{% endif %}{% if bar_text %}color: {{ bar_text | e }}{% endif %}"
+      {% endif %}
       data-announcement-bar
     >
       {% if enable_marquee and ns.texts | length > 0 %}

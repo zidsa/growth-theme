@@ -39,6 +39,15 @@
       "default": "carousel"
     },
     {
+      "id": "two_per_row_mobile",
+      "type": "checkbox",
+      "label": {
+        "ar": "عرض منتجين في الصف على الجوال (كاروسيل)",
+        "en": "Two products per row on mobile (carousel)"
+      },
+      "default": false
+    },
+    {
       "id": "title",
       "type": "text",
       "label": {

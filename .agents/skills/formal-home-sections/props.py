@@ -337,11 +337,12 @@ def p5_single_h1():
 OPT_IN = {
     "hero": {"height_mode_mobile", "height_mode_desktop", "text_position", "text_alignment", "link_url", "text_color", "overlay_color"},
     "carousel": {"height_mode_mobile", "height_mode_desktop", "text_position", "text_color", "overlay_color"},
-    "gallery": {"columns_desktop", "columns_mobile", "image_ratio", "image_height", "image_gap", "image_radius", "title_position"},
+    "gallery": {"columns_desktop", "columns_mobile", "image_ratio", "image_height", "image_gap", "image_row_gap", "image_radius", "title_position"},
     "call-to-action": {"background_image_mobile", "background_position", "overlay_opacity", "min_height_desktop"},
+    "products": {"two_per_row_mobile"},
 }
 OPT_IN_ITEM = {"carousel": ("slides", {"link_url", "background_image_object_fit"}), "gallery": ("gallery", {"link_url"})}
-OPT_IN_MARKS = ("42.857vw", "15%", "pointer-events-none", "--foreground", "--columns", "--image-height", "--min-height", "aspect-square", "bg-black")
+OPT_IN_MARKS = ("42.857vw", "15%", "pointer-events-none", "--foreground", "--columns", "--image-height", "--min-height", "row-gap", "--slide-size: 50%", "aspect-square", "bg-black")
 
 
 def p9_opt_in():
@@ -353,6 +354,7 @@ def p9_opt_in():
         "carousel": {"transition_effect": "slide", "slides": [{"background_image": "i", "heading": "h", "button_text": "B"}] * 2},
         "gallery": {"gallery": [{"src": "i", "image_title": "T", "primary_button_text": "B", "primary_button_url": "/u"}] * 2},
         "call-to-action": {"background_image": "i"},
+        "products": {"layout": "carousel", "products": {"results": [product(0)]}},
     }
     for sec, st in base.items():
         full = {**defaults(sec), **st}
@@ -366,7 +368,7 @@ def p9_opt_in():
             settings={**s, "order": 1}, sectionId="x", store=STORE, session={"lang": "ar"}) for s in (old, new))
         if a != b:
             ce.append(f"{sec}: defaults of the opt-in settings change the markup")
-        ce += [f"{sec}: {m!r} rendered with every opt-in setting off" for m in OPT_IN_MARKS if m in a]
+        ce += [f"{sec}: {m!r} rendered with every opt-in setting off" for m in OPT_IN_MARKS if m in a and (sec, m) != ("products", "aspect-square")]
         if sec == "call-to-action" and "<picture" in a:
             ce.append(f"{sec}: <picture> without a mobile image")
     report("P9-opt-in-settings", ce)

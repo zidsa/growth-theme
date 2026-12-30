@@ -802,8 +802,38 @@ def prop_footer():
     report("footer", not problems, f"violations={len(problems)}", "\n".join(problems[:6]))
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# P5 opt-in-colors: header, footer and announcement bar colors are off until set.
+# ─────────────────────────────────────────────────────────────────────────────
+OPT_IN_COLORS = {
+    "header.jinja": ("header_background_color", "header_text_color", "announcement_bar_background_color", "announcement_bar_text_color"),
+    "footer.jinja": ("colors_background_color", "colors_text_color"),
+}
+
+
+def prop_opt_in_colors():
+    problems = []
+    bar = {"announcement_bar_display": True, "announcement_bar_texts": [{"text": "hi"}]}
+    for template, keys in OPT_IN_COLORS.items():
+        plain = render(template, **base_ctx(settings=bar))
+        for mark in ("background-color:", "--foreground:", "data-custom-colors"):
+            if mark in plain:
+                problems.append(f"{template}: {mark!r} rendered without a color setting")
+        for blank in (None, "", False):
+            if render(template, **base_ctx(settings={**bar, **dict.fromkeys(keys, blank)})) != plain:
+                problems.append(f"{template}: blank colors ({blank!r}) change the markup")
+        for key in keys:
+            html = render(template, **base_ctx(settings={**bar, key: '#123456"><b>'}))
+            if "#123456" not in html:
+                problems.append(f"{template}: {key} is not used")
+            if '"><b>' in html:
+                problems.append(f"{template}: {key} is not escaped")
+    report("opt-in-colors", not problems, f"violations={len(problems)}", "\n".join(problems[:6]))
+
+
 def main():
     prop_settings_keys()
+    prop_opt_in_colors()
     prop_layout_gates()
     prop_notify_snippet()
     prop_footer()

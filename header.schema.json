@@ -30,6 +30,22 @@
             "en": "Hide country"
           },
           "default": false
+        },
+        {
+          "id": "background_color",
+          "type": "color",
+          "label": {
+            "ar": "لون الخلفية (فارغ: لون الثيم)",
+            "en": "Background color (blank: theme color)"
+          }
+        },
+        {
+          "id": "text_color",
+          "type": "color",
+          "label": {
+            "ar": "لون النص (فارغ: لون الثيم)",
+            "en": "Text color (blank: theme color)"
+          }
         }
       ]
     },
@@ -161,6 +177,22 @@
               "value": "home"
             }
           ]
+        },
+        {
+          "id": "background_color",
+          "type": "color",
+          "label": {
+            "ar": "لون الخلفية (فارغ: لون الثيم)",
+            "en": "Background color (blank: theme color)"
+          }
+        },
+        {
+          "id": "text_color",
+          "type": "color",
+          "label": {
+            "ar": "لون النص (فارغ: لون الثيم)",
+            "en": "Text color (blank: theme color)"
+          }
         }
       ]
     }

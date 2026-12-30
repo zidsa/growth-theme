@@ -13,7 +13,7 @@ It lives in `.agents/skills/formal-layout/` and reads the real files under `ROOT
 them.
 
 ```bash
-bash .agents/skills/formal-layout/check.sh                 # all 24 properties, ~65 s
+bash .agents/skills/formal-layout/check.sh                 # all 26 properties, ~65 s
 ROOT=/path/to/copy bash .agents/skills/formal-layout/check.sh
 ```
 
@@ -82,6 +82,7 @@ parser.
 | `main-nav` | `components/header/main-nav.jinja` | `min(n,6)` items visible, *More* iff `n>6`, overflow exactly `n-6`, no item in both lists | A menu item silently disappears from the shop | Plain Jinja2 render (n = 0…10) |
 | `mobile-drawer` | `components/header/mobile-drawer.jinja` | Every menu item exactly once, region control iff >1 country or language, exactly one login entry | Mobile shoppers cannot reach a category | Plain Jinja2 render (n × 1/2 countries × 1/2 languages) |
 | `logo` | `components/header/logo.jinja` | Exactly one image when any logo source is configured, the store-name heading otherwise | Two logos overlap in the header | Plain Jinja2 render (4 source branches) |
+| `opt-in-colors` | `header.jinja`, `footer.jinja`, `components/header-announcement-bar.jinja` | Without a color setting, or with a blank one, no color style is rendered; a set color is used and escaped | Stores already on Growth change their look, or a color value injects markup | Plain Jinja2 render, blank and hostile values |
 | `region-selector` | `components/header/region-selector.jinja` | The region button appears iff zone selection, >1 country or >1 language (minus the hide settings); the stored-branch script only in coordinates mode | A region control that opens an empty dialog, or a missing one blocking country switching | Plain Jinja2 render (16 flag combos) |
 | `quantity-input` | `components/ui/quantity-input.jinja` | One number input whose value/min/max match the props, both actions present, remove only with `show_delete` | Quantity 0/NaN or a missing clamp oversells stock | Plain Jinja2 render |
 | `disclosure` | `components/ui/disclosure.jinja` | Checkbox when multi-open, radio with the group name when single, one input, label wired to it, content passed as HTML | Every FAQ panel opens at once, or the label stops toggling | Plain Jinja2 render |
