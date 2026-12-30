@@ -333,9 +333,48 @@ def p5_single_h1():
     report("P5-single-h1", ce)
 
 
+# ── P9 opt-in settings ─────────────────────────────────────────────────────
+OPT_IN = {
+    "hero": {"height_mode_mobile", "height_mode_desktop", "text_position", "text_alignment", "link_url", "text_color", "overlay_color"},
+    "carousel": {"height_mode_mobile", "height_mode_desktop", "text_position", "text_color", "overlay_color"},
+    "gallery": {"columns_desktop", "columns_mobile", "image_ratio", "image_height", "image_gap", "image_radius", "title_position"},
+    "call-to-action": {"background_image_mobile", "background_position", "overlay_opacity", "min_height_desktop"},
+}
+OPT_IN_ITEM = {"carousel": ("slides", {"link_url", "background_image_object_fit"}), "gallery": ("gallery", {"link_url"})}
+OPT_IN_MARKS = ("42.857vw", "15%", "pointer-events-none", "--foreground", "--columns", "--image-height", "--min-height", "aspect-square", "bg-black")
+
+
+def p9_opt_in():
+    """A store saved before these settings existed renders exactly as one saved with their defaults, and
+    neither carries any markup the settings add."""
+    ce = []
+    base = {
+        "hero": {"background_image": "i", "heading": "H", "button_text": "B"},
+        "carousel": {"transition_effect": "slide", "slides": [{"background_image": "i", "heading": "h", "button_text": "B"}] * 2},
+        "gallery": {"gallery": [{"src": "i", "image_title": "T", "primary_button_text": "B", "primary_button_url": "/u"}] * 2},
+        "call-to-action": {"background_image": "i"},
+    }
+    for sec, st in base.items():
+        full = {**defaults(sec), **st}
+        old = {k: v for k, v in full.items() if k not in OPT_IN[sec]}
+        new = dict(full)
+        if sec in OPT_IN_ITEM:
+            key, ids = OPT_IN_ITEM[sec]
+            sub = next(f for f in schema(sec) if f["id"] == key)["settings"]
+            new[key] = [{**{s["id"]: s["default"] for s in sub if s["id"] in ids and "default" in s}, **i} for i in st[key]]
+        a, b = (ENV.get_template(f"sections/{sec}.jinja").render(
+            settings={**s, "order": 1}, sectionId="x", store=STORE, session={"lang": "ar"}) for s in (old, new))
+        if a != b:
+            ce.append(f"{sec}: defaults of the opt-in settings change the markup")
+        ce += [f"{sec}: {m!r} rendered with every opt-in setting off" for m in OPT_IN_MARKS if m in a]
+        if sec == "call-to-action" and "<picture" in a:
+            ce.append(f"{sec}: <picture> without a mobile image")
+    report("P9-opt-in-settings", ce)
+
+
 PROPS = {"P1-escaping": p1_escaping, "P2-countdown-literal": p2_countdown_literal, "P3a-hero-flags": p3_hero,
          "P3b-carousel-flags": p3_carousel, "P3c-gallery-count": p3_gallery, "P3d-element-iff-data": p3_data_present,
-         "P4-no-empty-href": p4_empty_href, "P5-single-h1": p5_single_h1,
+         "P4-no-empty-href": p4_empty_href, "P5-single-h1": p5_single_h1, "P9-opt-in-settings": p9_opt_in,
          "P8-product-card-lcp": p8_product_card_lcp}
 
 if __name__ == "__main__":

@@ -105,11 +105,41 @@
         "en": "Image object fit"
       },
       "options": [
-        { "label": { "ar": "ملء", "en": "Fill" }, "value": "fill" },
-        { "label": { "ar": "احتواء", "en": "Contain" }, "value": "contain" },
-        { "label": { "ar": "تغطية", "en": "Cover" }, "value": "cover" },
-        { "label": { "ar": "بدون", "en": "None" }, "value": "none" },
-        { "label": { "ar": "تصغير", "en": "Scale Down" }, "value": "scale-down" }
+        {
+          "label": {
+            "ar": "ملء",
+            "en": "Fill"
+          },
+          "value": "fill"
+        },
+        {
+          "label": {
+            "ar": "احتواء",
+            "en": "Contain"
+          },
+          "value": "contain"
+        },
+        {
+          "label": {
+            "ar": "تغطية",
+            "en": "Cover"
+          },
+          "value": "cover"
+        },
+        {
+          "label": {
+            "ar": "بدون",
+            "en": "None"
+          },
+          "value": "none"
+        },
+        {
+          "label": {
+            "ar": "تصغير",
+            "en": "Scale Down"
+          },
+          "value": "scale-down"
+        }
       ]
     },
     {
@@ -124,6 +154,79 @@
       "step": 5,
       "unit": "%",
       "default": 20
+    },
+    {
+      "id": "overlay_color",
+      "type": "color",
+      "label": {
+        "ar": "لون الطبقة",
+        "en": "Overlay Color"
+      }
+    },
+    {
+      "id": "text_color",
+      "type": "color",
+      "label": {
+        "ar": "لون النص",
+        "en": "Text Color"
+      }
+    },
+    {
+      "id": "text_position",
+      "type": "select",
+      "label": {
+        "ar": "موضع النص",
+        "en": "Text Position"
+      },
+      "options": [
+        {
+          "value": "center",
+          "label": {
+            "ar": "وسط الصورة",
+            "en": "Middle of the image"
+          }
+        },
+        {
+          "value": "bottom",
+          "label": {
+            "ar": "أسفل الصورة",
+            "en": "Lower part of the image"
+          }
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "id": "text_alignment",
+      "type": "select",
+      "label": {
+        "ar": "محاذاة النص",
+        "en": "Text Alignment"
+      },
+      "options": [
+        {
+          "value": "start",
+          "label": {
+            "ar": "البداية",
+            "en": "Start"
+          }
+        },
+        {
+          "value": "center",
+          "label": {
+            "ar": "وسط",
+            "en": "Center"
+          }
+        },
+        {
+          "value": "end",
+          "label": {
+            "ar": "النهاية",
+            "en": "End"
+          }
+        }
+      ],
+      "default": "start"
     },
     {
       "id": "badge_text",
@@ -171,6 +274,15 @@
       "default": ""
     },
     {
+      "id": "link_url",
+      "type": "url",
+      "label": {
+        "ar": "رابط الصورة كاملة",
+        "en": "Whole image link"
+      },
+      "default": ""
+    },
+    {
       "id": "min_height_mobile",
       "type": "range",
       "label": {
@@ -195,6 +307,63 @@
       "step": 50,
       "unit": "px",
       "default": 700
+    },
+    {
+      "id": "height_mode_mobile",
+      "type": "select",
+      "label": {
+        "ar": "ارتفاع البانر (موبايل)",
+        "en": "Banner Height (Mobile)"
+      },
+      "options": [
+        {
+          "value": "fixed",
+          "label": {
+            "ar": "الحد الأدنى للارتفاع",
+            "en": "Minimum height"
+          }
+        },
+        {
+          "value": "wide",
+          "label": {
+            "ar": "عريض 21:9",
+            "en": "Wide 21:9"
+          }
+        },
+        {
+          "value": "image",
+          "label": {
+            "ar": "حسب الصورة",
+            "en": "Follow the image"
+          }
+        }
+      ],
+      "default": "fixed"
+    },
+    {
+      "id": "height_mode_desktop",
+      "type": "select",
+      "label": {
+        "ar": "ارتفاع البانر (سطح المكتب)",
+        "en": "Banner Height (Desktop)"
+      },
+      "options": [
+        {
+          "value": "fixed",
+          "label": {
+            "ar": "الحد الأدنى للارتفاع",
+            "en": "Minimum height"
+          }
+        },
+        {
+          "value": "wide",
+          "label": {
+            "ar": "عريض 21:9",
+            "en": "Wide 21:9"
+          }
+        }
+      ],
+      "default": "fixed"
     }
   ],
   "meta": {
