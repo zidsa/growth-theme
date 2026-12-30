@@ -148,9 +148,10 @@ it, do not edit the property.
 | P13 | `assets/js/features/bundle-offers.js` (`collectProductIds`, `displayBundleOffer`, `loadBundleOffers`, `reload`) |
 
 Also read but not asserted here: `components/products/product-options.jinja`
-(renders vitrin's own options partial) and `product-variant.jinja` (used by the
-grouped-product page) — their shape is set upstream, and P4 covers what this
-theme does with the selection.
+(renders vitrin's own options partial) and `product-variant.jinja` (the rows of the
+PDP's "Product options" panel) — their shape is set upstream, and P4 covers what this
+theme does with the selection. That the closed panel downloads no variant photos is
+pinned by `tests/repro/test_incident_15998_lazy_variant_images.py`.
 
 ## What this does not cover
 

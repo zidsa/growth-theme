@@ -18,6 +18,7 @@ sys.dont_write_bytecode = True  # python -I ignores PYTHONDONTWRITEBYTECODE; kee
 import json
 import os
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -51,8 +52,8 @@ COUNTRIES = ["Saudi Arabia", "UAE", "Kuwait", None]
 
 def build_page(env, root, out, methods, banks=(), name="page"):
     html = rp.render(env, "templates/shipping_payment.jinja", **rp.page_ctx(methods, [rp.pay_method(1)], list(banks)))
-    # the stub asset_url yields /assets/js/x.js; point it at the real file on disk
-    html = html.replace("/assets/js/shipping-payment.js?v=t", (Path(root) / "assets/js/shipping-payment.js").as_uri())
+    # the stub asset_url yields /assets/js/x.js plus the template's ?v=; point it at the real file on disk
+    html = re.sub(r'/assets/js/shipping-payment\.js\?[^"]*', (Path(root) / "assets/js/shipping-payment.js").as_uri(), html)
     path = Path(out) / f"{name}.html"
     path.write_text("<!doctype html><meta charset=utf-8>" + html, encoding="utf-8")
     return path.as_uri()

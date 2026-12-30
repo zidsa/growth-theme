@@ -43,6 +43,10 @@ Each: promise, harm if broken, tool and why.
   is present (cards = results, products section absent without results, stars = rating, 1 video
   element and overlay only without autoplay, blank CTA text renders nothing). Harm: empty headings,
   broken cards, wrong ratings. Tool: exhaustive small counts and flag grids.
+- **P8-product-card-lcp** (`components/products/product-card` via `sections/products`). Promise:
+  card image `loading=lazy` iff card index > 3, `fetchpriority=high` iff first card of an order<=2
+  section, never both. Harm: the LCP card image is lazy-loaded (slow mobile LCP). Tool: exhaustive
+  3 layouts x order 1..3 x 6 cards.
 - **P4-no-empty-href** (`sections/hero`, `call-to-action`, `countdown`, `carousel`, `gallery`).
   Promise: a rendered button never links to `href=""`. Harm: click reloads the page. Tool: render
   with the schema-default (empty) `button_url`.
@@ -55,6 +59,11 @@ Each: promise, harm if broken, tool and why.
 - **P7-countdown-expired-at-load** (`sections/countdown`). Promise: a countdown that is already
   over hides like one that expires on the page (the script's own expiry branch hides the whole
   section). Harm: blank 480/700 px block. Tool: same vm harness.
+- **P9-opt-in-settings** (`sections/hero`, `carousel`, `gallery`, `call-to-action`). Promise: the settings
+  that carry over a Soft or Methaly design (banner heights, text color and position, whole-image links,
+  gallery columns, dark layer) are off by default: a store saved before they existed renders exactly as
+  one saved with their defaults, with none of their markup. Harm: customized Growth stores change on
+  deploy. Tool: render both and compare the HTML.
 
 ## Current findings (recorded in `expected.txt`, `check.sh` exits 0 while they reproduce)
 
@@ -120,6 +129,7 @@ Needs `uv` (Jinja2 fetched on demand) and `node`. Properties and recorded outcom
 | P3c | `props.py:p3_gallery` over `sections/gallery.jinja` |
 | P3d | `props.py:p3_data_present` over `sections/{products,categories,benefits,partners,testimonials,video,call-to-action}.jinja` |
 | P4 | `props.py:p4_empty_href` over hero, call-to-action, countdown, carousel, gallery |
+| P9 | `props.py:p9_opt_in` over hero, carousel, gallery, call-to-action |
 | P5 | `props.py:p5_single_h1` over `templates/home.jinja` + hero/carousel |
 | P6 | `countdown.mjs` (main loop) over the script in `sections/countdown.jinja` |
 | P7 | `countdown.mjs` (`p7`) over `sections/countdown.jinja` |

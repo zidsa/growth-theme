@@ -10,15 +10,43 @@
     {% endif %}
     {% if settings.gallery %}
       {% set item_count = settings.gallery | length %}
+      {% set is_square = settings.image_ratio == 'square' %}
+      {% set is_title_below = settings.title_position == 'below' %}
+      {# Without a column count the number of images picks the layout #}
+      {% set columns_mobile = settings.columns_mobile | default(0) | int %}
+      {% set columns_desktop = settings.columns_desktop | default(0) | int %}
+      {% set has_columns = columns_mobile or columns_desktop %}
+      {# Blank keeps the theme's own value, 0 is a real gap or radius #}
+      {% set image_height = settings.image_height | default(0) | int %}
+      {% set image_gap = settings.image_gap | default(-1) | int(-1) %}
+      {% set image_radius = settings.image_radius | default(-1) | int(-1) %}
+      {% if has_columns %}
+        {% set columns_mobile = columns_mobile or [columns_desktop, 2] | min %}
+        {% set columns_desktop = columns_desktop or 4 %}
+      {% endif %}
       <div
-        class="grid grid-cols-2 gap-4 md:grid-cols-4 [&_.media-wrap]:aspect-[4/3] [&[data-items-count='1']]:grid-cols-1 [&[data-items-count='1']]:md:grid-cols-2 [&[data-items-count='2']]:grid-cols-1 [&[data-items-count='2']]:md:grid-cols-2 [&[data-items-count='3']]:auto-rows-[153px] [&[data-items-count='3']]:grid-cols-2 [&[data-items-count='3']]:md:auto-rows-[314px] [&[data-items-count='3']_.media-wrap]:aspect-auto [&[data-items-count='3']_.media-wrap]:h-full [&[data-items-count='3']_.media-wrap]:w-full [&[data-items-count='3']>*:first-child]:col-span-2 [&[data-items-count='3']>*:first-child]:row-span-2 [&[data-items-count='4']]:grid-cols-1 [&[data-items-count='4']]:md:grid-cols-2 [&[data-items-count='5']]:auto-rows-[153px] [&[data-items-count='5']]:grid-cols-2 [&[data-items-count='5']]:md:auto-rows-[314px] [&[data-items-count='5']]:md:grid-cols-4 [&[data-items-count='5']_.media-wrap]:aspect-auto [&[data-items-count='5']_.media-wrap]:h-full [&[data-items-count='5']_.media-wrap]:w-full [&[data-items-count='5']>*:first-child]:col-span-2 [&[data-items-count='5']>*:first-child]:row-span-2"
+        class="{% if has_columns %}grid grid-cols-[repeat(var(--columns-mobile),minmax(0,1fr))] gap-4 md:grid-cols-[repeat(var(--columns-desktop),minmax(0,1fr))] [&_.media-wrap]:aspect-[4/3]{% else %}grid grid-cols-2 gap-4 md:grid-cols-4 [&_.media-wrap]:aspect-[4/3] [&[data-items-count='1']]:grid-cols-1 [&[data-items-count='1']]:md:grid-cols-2 [&[data-items-count='2']]:grid-cols-1 [&[data-items-count='2']]:md:grid-cols-2 [&[data-items-count='3']]:auto-rows-[153px] [&[data-items-count='3']]:grid-cols-2 [&[data-items-count='3']]:md:auto-rows-[314px] [&[data-items-count='3']_.media-wrap]:aspect-auto [&[data-items-count='3']_.media-wrap]:h-full [&[data-items-count='3']_.media-wrap]:w-full [&[data-items-count='3']>*:first-child]:col-span-2 [&[data-items-count='3']>*:first-child]:row-span-2 [&[data-items-count='4']]:grid-cols-1 [&[data-items-count='4']]:md:grid-cols-2 [&[data-items-count='5']]:auto-rows-[153px] [&[data-items-count='5']]:grid-cols-2 [&[data-items-count='5']]:md:auto-rows-[314px] [&[data-items-count='5']]:md:grid-cols-4 [&[data-items-count='5']_.media-wrap]:aspect-auto [&[data-items-count='5']_.media-wrap]:h-full [&[data-items-count='5']_.media-wrap]:w-full [&[data-items-count='5']>*:first-child]:col-span-2 [&[data-items-count='5']>*:first-child]:row-span-2{% endif %}{% if image_height > 0 %} [&_.media-wrap]:!aspect-auto [&_.media-wrap]:!h-(--image-height){% elif is_square and (has_columns or item_count not in [3, 5]) %} [&_.media-wrap]:!aspect-square{% endif %}"
+        {% if has_columns or image_height > 0 or image_gap >= 0 %}
+          style="{% if has_columns %}--columns-mobile: {{ columns_mobile }}; --columns-desktop: {{ columns_desktop }};{% endif %}{% if image_height > 0 %}--image-height: {{ image_height }}px;{% endif %}{% if image_gap >= 0 %}gap: {{ image_gap }}px;{% endif %}"
+        {% endif %}
         data-items-count="{{ item_count }}"
       >
         {% for item in settings.gallery %}
           {% set big_tile = item_count in [1, 2, 4] or (loop.first and item_count in [3, 5]) %}
           {% set phone_size = 'calc(100vw - 32px)' if big_tile else 'calc((100vw - 48px) / 2)' %}
           {% set desktop_size = '(min-width: 1568px) 1440px, calc(100vw - 128px)' if item_count == 3 and loop.first else '(min-width: 1568px) 712px, calc((100vw - 144px) / 2)' if item_count == 3 or big_tile else '(min-width: 1568px) 348px, calc((100vw - 176px) / 4)' %}
-          <div class="group relative overflow-hidden rounded">
+          {% set image_srcset = (image_url(item.src, w=800, q=85, f='auto') | e) ~ ' 800w, ' ~ (image_url(item.src, w=1600, q=85, f='auto') | e) ~ ' 1600w' %}
+          {% if has_columns %}
+            {% set image_srcset = (image_url(item.src, w=400, q=85, f='auto') | e) ~ ' 400w, ' ~ image_srcset %}
+            {% set phone_size = 'calc((100vw - 32px) / ' ~ columns_mobile ~ ')' %}
+            {% set desktop_size = 'calc((min(100vw, 1568px) - 128px) / ' ~ columns_desktop ~ ')' %}
+          {% endif %}
+          {% set link_url = (item.link_url or '') | trim %}
+          {% set overlay_title = '' if is_title_below else item.image_title %}
+          <div
+            class="group relative overflow-hidden rounded"
+            {% if image_radius >= 0 %}style="border-radius: {{ image_radius }}px"{% endif %}
+          >
             <div class="media-wrap">
               <picture>
                 {% if item.src_mobile %}
@@ -34,10 +62,7 @@
                 {% endif %}
                 <img
                   src="{{ image_url(item.src, w=800, q=85, f='auto') }}"
-                  srcset="
-                    {{ image_url(item.src, w=800, q=85, f='auto') | e }}  800w,
-                    {{ image_url(item.src, w=1600, q=85, f='auto') | e }} 1600w
-                  "
+                  srcset="{{ image_srcset }}"
                   sizes="(max-width: 767px) {{ phone_size }}, {{ desktop_size }}"
                   alt="{{ item.alt }}"
                   class="h-full w-full object-cover"
@@ -46,14 +71,28 @@
               </picture>
             </div>
 
-            {% if item.image_title or item.primary_button_text or item.secondary_button_text %}
-              <div class="absolute inset-0 flex flex-col items-center justify-center space-y-6">
-                {% if item.image_title %}
+            {% if is_title_below and item.image_title %}
+              <h3 class="text-foreground mt-4 text-center text-lg md:text-xl">{{ item.image_title }}</h3>
+            {% endif %}
+
+            {% if link_url %}
+              <a
+                href="{{ link_url | e }}"
+                class="absolute inset-0"
+                aria-label="{{ (item.image_title or item.alt or store.name) | e }}"
+              ></a>
+            {% endif %}
+
+            {% if overlay_title or item.primary_button_text or item.secondary_button_text %}
+              <div
+                class="absolute inset-0 flex flex-col items-center justify-center space-y-6{% if link_url %} pointer-events-none{% endif %}"
+              >
+                {% if overlay_title %}
                   <h3 class="text-foreground text-lg md:text-xl font-semibold text-center">{{ item.image_title }}</h3>
                 {% endif %}
 
                 {% if item.primary_button_text or item.secondary_button_text %}
-                  <div class="flex flex-wrap items-center justify-center gap-4">
+                  <div class="flex flex-wrap items-center justify-center gap-4{% if link_url %} pointer-events-auto{% endif %}">
                     {% if item.primary_button_text and item.primary_button_url %}
                       <a
                         href="{{ item.primary_button_url }}"

@@ -101,7 +101,6 @@ Browser properties (B):
    time; a second click inside the 2 s window reads the check icon as "original", and its timer later restores the check.
    Final state: the copy icon is gone for good (the button still copies). Also not covered by a property:
    `navigator.clipboard` missing (plain http off localhost) throws inside the `try`, is logged, and the shopper sees nothing.
-   And the dialog's "(N cities)" and "Other" are English literals in JS, so an Arabic store shows them in English.
 
 ## Reading a result
 
@@ -158,5 +157,5 @@ ignoring case), `city-tags-innerhtml` (city tags via `innerHTML`). Each turns th
 ## Not covered
 
 Vitrin-side data (what the API returns, slug redirects), the platform `el-disclosure` toggle, server-side caching, real
-clipboard permissions, RTL layout and visual fit (use `verify-content-pages` screenshots), and the English literals in
-the dialog (noted in finding 3, not asserted).
+clipboard permissions, RTL layout and visual fit (use `verify-content-pages` screenshots), and the dialog's translated
+group label and count text (`tests/repro/test_inquiry_1116_cities_dialog_label.py` pins those, not `check.sh`).

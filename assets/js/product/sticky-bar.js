@@ -7,6 +7,8 @@
  * Quantity handling is delegated to qty-input.js
  */
 
+import { maxQuantity } from "../utils/quantity.js";
+
 // ─────────────────────────────────────────────────────────────
 // State
 // ─────────────────────────────────────────────────────────────
@@ -155,8 +157,8 @@ function handleVariantChange(event) {
   }
 
   // Update max quantity via qty-input.js
-  if (!selectedProduct.is_infinite && selectedProduct.in_stock && window.updateQtyMax) {
-    const maxQty = Math.min(selectedProduct.quantity, 100);
+  if (selectedProduct.in_stock && window.updateQtyMax) {
+    const maxQty = maxQuantity(selectedProduct);
     window.updateQtyMax("product-quantity", maxQty);
     window.updateQtyMax("sticky-qty", maxQty);
   }

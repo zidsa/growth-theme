@@ -19,9 +19,22 @@
     <img
       {% if subcategory.image_full_size %}
         src="{{ image_url(subcategory.image_full_size, w=300, q=80, f='auto') }}"
+        srcset="
+          {{ image_url(subcategory.image_full_size, w=320, q=80, f='auto') }} 320w,
+          {{ image_url(subcategory.image_full_size, w=480, q=80, f='auto') }} 480w,
+          {{ image_url(subcategory.image_full_size, w=640, q=80, f='auto') }} 640w,
+          {{ image_url(subcategory.image_full_size, w=768, q=80, f='auto') }} 768w
+        "
       {% else %}
         src="{{ image_url(subcategory.image, w=300, q=80, f='auto') }}"
+        srcset="
+          {{ image_url(subcategory.image, w=320, q=80, f='auto') }} 320w,
+          {{ image_url(subcategory.image, w=480, q=80, f='auto') }} 480w,
+          {{ image_url(subcategory.image, w=640, q=80, f='auto') }} 640w,
+          {{ image_url(subcategory.image, w=768, q=80, f='auto') }} 768w
+        "
       {% endif %}
+      sizes="(min-width: 1024px) 320px, (min-width: 768px) 280px, 200px"
       alt="{{ subcategory.name }}"
       class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
       {% if card_index > 5 %}loading="lazy"{% endif %}

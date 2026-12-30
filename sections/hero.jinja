@@ -2,6 +2,12 @@
 {% set mobile_image = image_url(settings.background_image_mobile or settings.background_image, w=960, q=85, f='auto') %}
 {% set desktop_image = image_url(settings.background_image, w=2220, q=90, f='auto') %}
 {% set is_lazy = settings.order > 2 %}
+{% set link_url = (settings.link_url or '') | trim %}
+{% set text_alignment = settings.text_alignment | default('start') %}
+{# 42.857vw is 21:9 of the full-width banner, reserved before the image loads #}
+{% set min_height_mobile = '42.857vw' if settings.height_mode_mobile == 'wide' else (settings.min_height_mobile | default(700)) ~ 'px' %}
+{% set min_height_desktop = '42.857vw' if settings.height_mode_desktop == 'wide' else (settings.min_height_desktop | default(700)) ~ 'px' %}
+{% set loading_ratio = '1 / 1' if settings.background_image_mobile else '21 / 9' %}
 
 <section
   section-id="{{ sectionId }}"
@@ -11,14 +17,63 @@
   {# Section-scoped styles first so min-height/layout apply before the markup below is laid out #}
   <style>
     [section-id="{{ sectionId }}"] {
-      min-height: {{ settings.min_height_mobile | default(700) }}px;
+      min-height: {{ min_height_mobile }};
     }
 
     @media (min-width: 768px) {
       [section-id="{{ sectionId }}"] {
-        min-height: {{ settings.min_height_desktop | default(700) }}px;
+        min-height: {{ min_height_desktop }};
       }
     }
+
+    {% if settings.height_mode_mobile == 'image' %}
+      /* The image sits in the flow and sets the height; its ratio is a guess only until it loads. */
+      @media (max-width: 767.98px) {
+        [section-id="{{ sectionId }}"] {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          min-height: 0;
+          padding-inline: 0;
+        }
+
+        [section-id="{{ sectionId }}"] > * {
+          grid-area: 1 / 1;
+        }
+
+        [section-id="{{ sectionId }}"] > div:first-of-type {
+          position: relative;
+          align-self: stretch;
+        }
+
+        [section-id="{{ sectionId }}"] > div:first-of-type img {
+          height: auto;
+          min-height: 100%;
+          aspect-ratio: auto {{ loading_ratio }};
+        }
+
+        [section-id="{{ sectionId }}"] > div:last-of-type {
+          padding-inline: 1rem;
+        }
+      }
+    {% endif %}
+
+    {% if settings.text_position == 'bottom' %}
+      [section-id="{{ sectionId }}"] {
+        padding-inline: 0;
+      }
+
+      [section-id="{{ sectionId }}"] > div:last-of-type {
+        align-self: end;
+        max-width: none;
+        padding: 1.25rem 15% 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        [section-id="{{ sectionId }}"] > div:last-of-type {
+          padding-bottom: 12.5rem;
+        }
+      }
+    {% endif %}
   </style>
   {# Background image using native img for better LCP #}
   <div class="absolute inset-0 z-10">
@@ -38,13 +93,29 @@
     </picture>
     <div
       class="bg-primary absolute inset-0"
-      style="opacity: {{ settings.overlay_opacity | default(20) / 100 }}"
+      style="opacity: {{ settings.overlay_opacity | default(20) / 100 }}{% if settings.overlay_color %}; background-color: {{ settings.overlay_color | e }}{% endif %}"
     ></div>
   </div>
 
-  <div class="theme-container flex max-w-[960px] flex-col gap-20 z-10">
-    <div class="flex max-w-[768px] flex-col gap-6">
-      <div class="flex flex-col gap-4">
+  {% if link_url %}
+    <a
+      href="{{ link_url | e }}"
+      class="absolute inset-0 z-10"
+      aria-label="{{ ((settings.heading or '') | trim or store.name) | e }}"
+      draggable="false"
+    ></a>
+  {% endif %}
+
+  <div
+    class="theme-container flex max-w-[960px] flex-col gap-20 z-10{% if text_alignment == 'center' %} items-center{% elif text_alignment == 'end' %} items-end{% endif %}{% if link_url %} pointer-events-none{% endif %}"
+  >
+    <div
+      class="flex max-w-[768px] flex-col gap-6{% if text_alignment == 'center' %} items-center text-center{% elif text_alignment == 'end' %} items-end text-end{% endif %}"
+    >
+      <div
+        class="flex flex-col gap-4"
+        {% if settings.text_color %}style="--foreground: {{ settings.text_color | e }}"{% endif %}
+      >
         {% if settings.badge_text and settings.badge_text | trim %}
           <span class="text-foreground text-xs uppercase tracking-wide">{{ settings.badge_text }}</span>
         {% endif %}
@@ -60,7 +131,7 @@
         {% endif %}
       </div>
       {% if settings.button_text and settings.button_text | trim %}
-        <div class="flex gap-4">
+        <div class="flex gap-4{% if link_url %} pointer-events-auto{% endif %}">
           <a
             href="{{ settings.button_url | default('#') }}"
             class="btn btn-filled btn-lg"
