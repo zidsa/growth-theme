@@ -123,6 +123,15 @@
           "default": 30
         },
         {
+          "id": "closable",
+          "type": "checkbox",
+          "label": {
+            "ar": "إظهار زر الإغلاق (للشريط الثابت فقط)",
+            "en": "Show a close button (still bar only)"
+          },
+          "default": false
+        },
+        {
           "id": "texts",
           "type": "list",
           "label": {
