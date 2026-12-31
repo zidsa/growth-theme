@@ -59,10 +59,10 @@ Each: promise, harm if broken, tool and why.
 - **P7-countdown-expired-at-load** (`sections/countdown`). Promise: a countdown that is already
   over hides like one that expires on the page (the script's own expiry branch hides the whole
   section). Harm: blank 480/700 px block. Tool: same vm harness.
-- **P9-opt-in-settings** (`sections/hero`, `carousel`, `gallery`, `call-to-action`, `products`). Promise: the settings
+- **P9-opt-in-settings** (all 12 sections). Promise: the settings
   that carry over a Soft or Methaly design (banner heights, text color and position, whole-image links,
-  gallery columns, dark layer) are off by default: a store saved before they existed renders exactly as
-  one saved with their defaults, with none of their markup. Harm: customized Growth stores change on
+  gallery columns, dark layer, hiding on mobile or desktop) are off by default: a store saved before they existed renders exactly as
+  one saved with their defaults, with none of their markup. Each hide setting hides the whole section on its screen only. Harm: customized Growth stores change on
   deploy. Tool: render both and compare the HTML.
 
 ## Current findings (recorded in `expected.txt`, `check.sh` exits 0 while they reproduce)
@@ -129,7 +129,7 @@ Needs `uv` (Jinja2 fetched on demand) and `node`. Properties and recorded outcom
 | P3c | `props.py:p3_gallery` over `sections/gallery.jinja` |
 | P3d | `props.py:p3_data_present` over `sections/{products,categories,benefits,partners,testimonials,video,call-to-action}.jinja` |
 | P4 | `props.py:p4_empty_href` over hero, call-to-action, countdown, carousel, gallery |
-| P9 | `props.py:p9_opt_in` over hero, carousel, gallery, call-to-action, products |
+| P9 | `props.py:p9_opt_in` over all 12 `sections/*.jinja` |
 | P5 | `props.py:p5_single_h1` over `templates/home.jinja` + hero/carousel |
 | P6 | `countdown.mjs` (main loop) over the script in `sections/countdown.jinja` |
 | P7 | `countdown.mjs` (`p7`) over `sections/countdown.jinja` |

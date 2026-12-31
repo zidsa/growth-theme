@@ -2,7 +2,7 @@
   {% set layout = settings.layout | default('carousel') %}
   <section
     section-id="{{ sectionId }}"
-    class="section-products px-4 py-6 md:px-16 md:py-16"
+    class="section-products px-4 py-6 md:px-16 md:py-16{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
   >
     <div class="theme-container">
       {% if layout == 'carousel' %}

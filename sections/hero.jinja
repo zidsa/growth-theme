@@ -11,7 +11,7 @@
 
 <section
   section-id="{{ sectionId }}"
-  class="section-hero relative flex items-center overflow-hidden px-4 md:px-16"
+  class="section-hero relative flex items-center overflow-hidden px-4 md:px-16{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
   data-variant="{{ settings.style_variant | default('default') }}"
 >
   {# Section-scoped styles first so min-height/layout apply before the markup below is laid out #}

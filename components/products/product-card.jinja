@@ -1,3 +1,4 @@
+{# product_card_text_color (optional): text color of a card on a dark surface, set by migrated AI sections #}
 {# Image aspect ratio: adapt (natural), square (1/1), portrait (3/4) #}
 {% set aspect_ratio = card_image_aspect_ratio | default('adapt') %}
 {% set aspect_class = '' if aspect_ratio == 'adapt' else ('aspect-square' if aspect_ratio == 'square' else 'aspect-[3/4]') %}
@@ -15,6 +16,9 @@
 <div
   class="group relative flex h-full flex-col gap-4 group-data-[grid=list]/grid:grid group-data-[grid=list]/grid:grid-cols-2 group-data-[grid=list]/grid:grid-rows-[1fr_auto] group-data-[grid=list]/grid:gap-4 md:group-data-[grid=list]/grid:grid-cols-[auto_1fr] md:group-data-[grid=list]/grid:grid-rows-[auto_auto]"
   data-product-card="{{ product.id }}"
+  {% if product_card_text_color %}
+    style="--foreground: {{ product_card_text_color | e }}; --muted: {{ product_card_text_color | e }}; --secondary: rgb(255 255 255 / 0.15)"
+  {% endif %}
 >
   <a onclick="onProductClick(event, this)" data-product='{{ product | tojson | safe }}'
      data-list-name="{{ listName }}" data-list-id="{{ listId }}" data-index="{{ index }}"

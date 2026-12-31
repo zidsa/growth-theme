@@ -341,8 +341,9 @@ OPT_IN = {
     "call-to-action": {"background_image_mobile", "background_position", "overlay_opacity", "min_height_desktop"},
     "products": {"two_per_row_mobile"},
 }
+OPT_IN_EVERY = {"hide_on_mobile", "hide_on_desktop"}
 OPT_IN_ITEM = {"carousel": ("slides", {"link_url", "background_image_object_fit"}), "gallery": ("gallery", {"link_url"})}
-OPT_IN_MARKS = ("42.857vw", "15%", "pointer-events-none", "--foreground", "--columns", "--image-height", "--min-height", "row-gap", "--slide-size: 50%", "aspect-square", "bg-black")
+OPT_IN_MARKS = ("42.857vw", "15%", "pointer-events-none", "--foreground", "--columns", "--image-height", "--min-height", "row-gap", "--slide-size: 50%", "aspect-square", "bg-black", "max-md:hidden", " md:hidden\"")
 
 
 def p9_opt_in():
@@ -356,9 +357,10 @@ def p9_opt_in():
         "call-to-action": {"background_image": "i"},
         "products": {"layout": "carousel", "products": {"results": [product(0)]}},
     }
-    for sec, st in base.items():
+    for sec in SECTIONS:
+        st = base.get(sec, {})
         full = {**defaults(sec), **st}
-        old = {k: v for k, v in full.items() if k not in OPT_IN[sec]}
+        old = {k: v for k, v in full.items() if k not in OPT_IN.get(sec, set()) | OPT_IN_EVERY}
         new = dict(full)
         if sec in OPT_IN_ITEM:
             key, ids = OPT_IN_ITEM[sec]
@@ -368,7 +370,11 @@ def p9_opt_in():
             settings={**s, "order": 1}, sectionId="x", store=STORE, session={"lang": "ar"}) for s in (old, new))
         if a != b:
             ce.append(f"{sec}: defaults of the opt-in settings change the markup")
-        ce += [f"{sec}: {m!r} rendered with every opt-in setting off" for m in OPT_IN_MARKS if m in a and (sec, m) != ("products", "aspect-square")]
+        ce += [f"{sec}: {m!r} rendered with every opt-in setting off" for m in OPT_IN_MARKS if m in a and (sec, m) not in {("products", "aspect-square"), ("video", "bg-black")}]
+        for setting, name in (("hide_on_mobile", "max-md:hidden"), ("hide_on_desktop", "md:hidden")):
+            root = Dom(section_html(sec, {**st, setting: True})).q("section")[0][1]["class"].split()
+            if {c for c in root if c.endswith("md:hidden")} != {name}:
+                ce.append(f"{sec}: {setting} does not hide the section on that screen only")
         if sec == "call-to-action" and "<picture" in a:
             ce.append(f"{sec}: <picture> without a mobile image")
     report("P9-opt-in-settings", ce)

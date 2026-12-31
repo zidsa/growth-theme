@@ -2,7 +2,7 @@
 
 <section
   section-id="{{ sectionId }}"
-  class="section-benefits bg-secondary px-4 py-6 md:p-16"
+  class="section-benefits bg-secondary px-4 py-6 md:p-16{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
 >
   <div class="theme-container">
     {% if settings.store_features %}
