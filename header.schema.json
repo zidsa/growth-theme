@@ -32,7 +32,7 @@
           "default": false
         },
         {
-          "id": "background_color",
+          "id": "surface_color",
           "type": "color",
           "label": {
             "ar": "لون الخلفية (فارغ: لون الثيم)",
@@ -40,7 +40,7 @@
           }
         },
         {
-          "id": "text_color",
+          "id": "content_color",
           "type": "color",
           "label": {
             "ar": "لون النص (فارغ: لون الثيم)",
@@ -188,7 +188,7 @@
           ]
         },
         {
-          "id": "background_color",
+          "id": "surface_color",
           "type": "color",
           "label": {
             "ar": "لون الخلفية (فارغ: لون الثيم)",
@@ -196,7 +196,7 @@
           }
         },
         {
-          "id": "text_color",
+          "id": "content_color",
           "type": "color",
           "label": {
             "ar": "لون النص (فارغ: لون الثيم)",

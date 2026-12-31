@@ -72,7 +72,7 @@
       }
     },
     {
-      "id": "background_image_mobile",
+      "id": "background_image_phone",
       "type": "image",
       "label": {
         "ar": "صورة الخلفية (موبايل)",
@@ -125,7 +125,7 @@
       "default": 0
     },
     {
-      "id": "min_height_desktop",
+      "id": "section_height_desktop",
       "type": "range",
       "label": {
         "ar": "الحد الأدنى للارتفاع (سطح المكتب)",
