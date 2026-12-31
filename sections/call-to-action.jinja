@@ -3,7 +3,7 @@
 
 <section
   section-id="{{ sectionId }}"
-  class="section-call-to-action relative flex items-center overflow-hidden px-4 py-16 md:px-16 md:py-24{% if settings.min_height_desktop %} md:min-h-(--min-height-desktop){% endif %}"
+  class="section-call-to-action relative flex items-center overflow-hidden px-4 py-16 md:px-16 md:py-24{% if settings.min_height_desktop %} md:min-h-(--min-height-desktop){% endif %}{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
   {% if settings.min_height_desktop %}
     style="{% if settings.background_color %}background-color: {{ settings.background_color }}; {% endif %}--min-height-desktop: {{ settings.min_height_desktop }}px"
   {% elif settings.background_color %}
