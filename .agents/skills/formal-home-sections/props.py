@@ -338,7 +338,7 @@ OPT_IN = {
     "hero": {"height_mode_mobile", "height_mode_desktop", "text_position", "text_alignment", "link_url", "text_color", "overlay_color"},
     "carousel": {"height_mode_mobile", "height_mode_desktop", "text_position", "text_color", "overlay_color"},
     "gallery": {"columns_desktop", "columns_mobile", "image_ratio", "image_height", "image_gap", "image_row_gap", "image_radius", "title_position"},
-    "call-to-action": {"background_image_mobile", "background_position", "overlay_opacity", "min_height_desktop"},
+    "call-to-action": {"background_image_phone", "background_position", "overlay_opacity", "section_height_desktop"},
     "products": {"two_per_row_mobile"},
 }
 OPT_IN_EVERY = {"hide_on_mobile", "hide_on_desktop"}

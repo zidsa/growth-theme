@@ -819,7 +819,7 @@ def prop_footer():
 # P5 opt-in-colors: header, footer and announcement bar colors are off until set.
 # ─────────────────────────────────────────────────────────────────────────────
 OPT_IN_COLORS = {
-    "header.jinja": ("header_background_color", "header_text_color", "announcement_bar_background_color", "announcement_bar_text_color"),
+    "header.jinja": ("header_surface_color", "header_content_color", "announcement_bar_surface_color", "announcement_bar_content_color"),
     "footer.jinja": ("colors_background_color", "colors_text_color"),
 }
 
