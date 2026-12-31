@@ -5,7 +5,7 @@
 
 <section
   section-id="{{ sectionId }}"
-  class="section-logo-social bg-secondary px-4 md:px-16"
+  class="section-logo-social bg-secondary px-4 md:px-16{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
 >
   <div class="theme-container flex flex-col items-center gap-16 py-8">
     {# Logo #}

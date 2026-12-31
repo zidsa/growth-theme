@@ -9,3 +9,4 @@ P5-single-h1 finding 2
 P6-countdown-never-negative holds
 P7-countdown-expired-at-load finding 4
 P8-product-card-lcp holds
+P9-opt-in-settings holds

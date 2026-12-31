@@ -404,6 +404,19 @@ def prop_layout_gates():
                 )
                 if count(html, "data-announcement-bar") != (1 if want else 0):
                     problems.append(f"announcement {template}/{display}/{page_display!r}")
+
+    for closable in (None, False, True):
+        for marquee in (False, True):
+            ctx = base_ctx()
+            ctx["settings"] = {
+                "announcement_bar_display": True,
+                "announcement_bar_texts": [{"text": "Free shipping"}],
+                "announcement_bar_enable_marquee": marquee,
+                "announcement_bar_closable": closable,
+            }
+            want = 1 if closable and not marquee else 0
+            if count(render("layout.jinja", **ctx), "data-announcement-close") != want:
+                problems.append(f"announcement close button closable={closable}/marquee={marquee}")
     report(
         "layout-gates",
         not problems,
@@ -802,8 +815,38 @@ def prop_footer():
     report("footer", not problems, f"violations={len(problems)}", "\n".join(problems[:6]))
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# P5 opt-in-colors: header, footer and announcement bar colors are off until set.
+# ─────────────────────────────────────────────────────────────────────────────
+OPT_IN_COLORS = {
+    "header.jinja": ("header_surface_color", "header_content_color", "announcement_bar_surface_color", "announcement_bar_content_color"),
+    "footer.jinja": ("colors_background_color", "colors_text_color"),
+}
+
+
+def prop_opt_in_colors():
+    problems = []
+    bar = {"announcement_bar_display": True, "announcement_bar_texts": [{"text": "hi"}]}
+    for template, keys in OPT_IN_COLORS.items():
+        plain = render(template, **base_ctx(settings=bar))
+        for mark in ("background-color:", "--foreground:", "data-custom-colors"):
+            if mark in plain:
+                problems.append(f"{template}: {mark!r} rendered without a color setting")
+        for blank in (None, "", False):
+            if render(template, **base_ctx(settings={**bar, **dict.fromkeys(keys, blank)})) != plain:
+                problems.append(f"{template}: blank colors ({blank!r}) change the markup")
+        for key in keys:
+            html = render(template, **base_ctx(settings={**bar, key: '#123456"><b>'}))
+            if "#123456" not in html:
+                problems.append(f"{template}: {key} is not used")
+            if '"><b>' in html:
+                problems.append(f"{template}: {key} is not escaped")
+    report("opt-in-colors", not problems, f"violations={len(problems)}", "\n".join(problems[:6]))
+
+
 def main():
     prop_settings_keys()
+    prop_opt_in_colors()
     prop_layout_gates()
     prop_notify_snippet()
     prop_footer()

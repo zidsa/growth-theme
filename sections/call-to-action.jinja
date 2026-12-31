@@ -3,17 +3,47 @@
 
 <section
   section-id="{{ sectionId }}"
-  class="section-call-to-action relative flex items-center overflow-hidden px-4 py-16 md:px-16 md:py-24"
-  {% if settings.background_color %}style="background-color: {{ settings.background_color }}"{% endif %}
+  class="section-call-to-action relative flex items-center overflow-hidden px-4 py-16 md:px-16 md:py-24{% if settings.section_height_desktop %} md:min-h-(--min-height-desktop){% endif %}{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
+  {% if settings.section_height_desktop %}
+    style="{% if settings.background_color %}background-color: {{ settings.background_color }}; {% endif %}--min-height-desktop: {{ settings.section_height_desktop }}px"
+  {% elif settings.background_color %}
+    style="background-color: {{ settings.background_color }}"
+  {% endif %}
 >
   {% if settings.background_image %}
     <div class="absolute inset-0 -z-10">
-      <img
-        src="{{ background_image }}"
-        alt="{{ settings.heading | default('') }}"
-        class="h-full w-full object-cover object-center"
-        {% if is_lazy %}loading="lazy"{% endif %}
-      />
+      {% if settings.background_image_phone %}
+        {# A mobile image is always centered; the position is the desktop image's #}
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcset="
+              {{ image_url(settings.background_image_phone, w=768, q=85, f='auto') | e }}   768w,
+              {{ image_url(settings.background_image_phone, w=1242, q=85, f='auto') | e }} 1242w
+            "
+            sizes="100vw"
+          />
+          <img
+            src="{{ background_image }}"
+            alt="{{ settings.heading | default('') }}"
+            class="h-full w-full object-cover object-center {% if settings.background_position == 'top' %}md:object-top{% elif settings.background_position == 'bottom' %}md:object-bottom{% endif %}"
+            {% if is_lazy %}loading="lazy"{% endif %}
+          />
+        </picture>
+      {% else %}
+        <img
+          src="{{ background_image }}"
+          alt="{{ settings.heading | default('') }}"
+          class="h-full w-full object-cover {% if settings.background_position == 'top' %}object-top{% elif settings.background_position == 'bottom' %}object-bottom{% else %}object-center{% endif %}"
+          {% if is_lazy %}loading="lazy"{% endif %}
+        />
+      {% endif %}
+      {% if settings.overlay_opacity %}
+        <div
+          class="absolute inset-0 bg-black"
+          style="opacity: {{ settings.overlay_opacity / 100 }}"
+        ></div>
+      {% endif %}
     </div>
   {% endif %}
 

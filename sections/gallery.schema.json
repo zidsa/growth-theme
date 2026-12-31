@@ -16,6 +16,215 @@
       "default": ""
     },
     {
+      "id": "columns_desktop",
+      "type": "select",
+      "label": {
+        "ar": "عدد الأعمدة (سطح المكتب)",
+        "en": "Columns (Desktop)"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "ar": "تلقائي",
+            "en": "Automatic"
+          }
+        },
+        {
+          "value": "1",
+          "label": {
+            "ar": "1",
+            "en": "1"
+          }
+        },
+        {
+          "value": "2",
+          "label": {
+            "ar": "2",
+            "en": "2"
+          }
+        },
+        {
+          "value": "3",
+          "label": {
+            "ar": "3",
+            "en": "3"
+          }
+        },
+        {
+          "value": "4",
+          "label": {
+            "ar": "4",
+            "en": "4"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "ar": "5",
+            "en": "5"
+          }
+        },
+        {
+          "value": "6",
+          "label": {
+            "ar": "6",
+            "en": "6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "columns_mobile",
+      "type": "select",
+      "label": {
+        "ar": "عدد الأعمدة (موبايل)",
+        "en": "Columns (Mobile)"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "ar": "تلقائي",
+            "en": "Automatic"
+          }
+        },
+        {
+          "value": "1",
+          "label": {
+            "ar": "1",
+            "en": "1"
+          }
+        },
+        {
+          "value": "2",
+          "label": {
+            "ar": "2",
+            "en": "2"
+          }
+        },
+        {
+          "value": "3",
+          "label": {
+            "ar": "3",
+            "en": "3"
+          }
+        },
+        {
+          "value": "4",
+          "label": {
+            "ar": "4",
+            "en": "4"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "ar": "5",
+            "en": "5"
+          }
+        },
+        {
+          "value": "6",
+          "label": {
+            "ar": "6",
+            "en": "6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_ratio",
+      "type": "select",
+      "label": {
+        "ar": "أبعاد الصور",
+        "en": "Image Shape"
+      },
+      "default": "default",
+      "options": [
+        {
+          "value": "default",
+          "label": {
+            "ar": "افتراضي",
+            "en": "Default"
+          }
+        },
+        {
+          "value": "square",
+          "label": {
+            "ar": "مربع",
+            "en": "Square"
+          }
+        },
+        {
+          "value": "original",
+          "label": {
+            "ar": "الأبعاد الأصلية للصورة",
+            "en": "Original image shape"
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_height",
+      "type": "number",
+      "label": {
+        "ar": "ارتفاع الصورة (بكسل)",
+        "en": "Image Height (px)"
+      }
+    },
+    {
+      "id": "image_gap",
+      "type": "number",
+      "label": {
+        "ar": "المسافة بين الصور (بكسل)",
+        "en": "Space Between Images (px)"
+      }
+    },
+    {
+      "id": "image_row_gap",
+      "type": "number",
+      "label": {
+        "ar": "المسافة بين الصفوف (بكسل، فارغ: نفس المسافة بين الصور)",
+        "en": "Space between rows (px, blank: same as between images)"
+      }
+    },
+    {
+      "id": "image_radius",
+      "type": "number",
+      "label": {
+        "ar": "استدارة زوايا الصورة (بكسل)",
+        "en": "Image Corner Radius (px)"
+      }
+    },
+    {
+      "id": "title_position",
+      "type": "select",
+      "label": {
+        "ar": "موضع عنوان الصورة",
+        "en": "Image Title Position"
+      },
+      "default": "over",
+      "options": [
+        {
+          "value": "over",
+          "label": {
+            "ar": "فوق الصورة",
+            "en": "Over the image"
+          }
+        },
+        {
+          "value": "below",
+          "label": {
+            "ar": "أسفل الصورة",
+            "en": "Below the image"
+          }
+        }
+      ]
+    },
+    {
       "id": "gallery",
       "type": "list",
       "label": {
@@ -65,6 +274,15 @@
           }
         },
         {
+          "id": "link_url",
+          "type": "url",
+          "label": {
+            "ar": "رابط الصورة كاملة",
+            "en": "Whole image link"
+          },
+          "default": ""
+        },
+        {
           "id": "primary_button_text",
           "type": "text",
           "label": {
@@ -97,6 +315,24 @@
           }
         }
       ]
+    },
+    {
+      "id": "hide_on_mobile",
+      "type": "checkbox",
+      "label": {
+        "ar": "إخفاء على الجوال",
+        "en": "Hide on mobile"
+      },
+      "default": false
+    },
+    {
+      "id": "hide_on_desktop",
+      "type": "checkbox",
+      "label": {
+        "ar": "إخفاء على الكمبيوتر",
+        "en": "Hide on desktop"
+      },
+      "default": false
     }
   ],
   "meta": {

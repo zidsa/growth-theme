@@ -70,6 +70,90 @@
         "ar": "ارفع صورة بحجم 1500 × 500 بكسل",
         "en": "Upload image 1500 × 500 pixels"
       }
+    },
+    {
+      "id": "background_image_phone",
+      "type": "image",
+      "label": {
+        "ar": "صورة الخلفية (موبايل)",
+        "en": "Background Image (Mobile)"
+      }
+    },
+    {
+      "id": "background_position",
+      "type": "select",
+      "label": {
+        "ar": "موضع الخلفية",
+        "en": "Background Position"
+      },
+      "options": [
+        {
+          "value": "center",
+          "label": {
+            "ar": "وسط",
+            "en": "Center"
+          }
+        },
+        {
+          "value": "top",
+          "label": {
+            "ar": "أعلى",
+            "en": "Top"
+          }
+        },
+        {
+          "value": "bottom",
+          "label": {
+            "ar": "أسفل",
+            "en": "Bottom"
+          }
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "id": "overlay_opacity",
+      "type": "range",
+      "label": {
+        "ar": "شفافية الطبقة الداكنة",
+        "en": "Dark Layer Opacity"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "id": "section_height_desktop",
+      "type": "range",
+      "label": {
+        "ar": "الحد الأدنى للارتفاع (سطح المكتب)",
+        "en": "Minimum Height (Desktop)"
+      },
+      "min": 0,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "id": "hide_on_mobile",
+      "type": "checkbox",
+      "label": {
+        "ar": "إخفاء على الجوال",
+        "en": "Hide on mobile"
+      },
+      "default": false
+    },
+    {
+      "id": "hide_on_desktop",
+      "type": "checkbox",
+      "label": {
+        "ar": "إخفاء على الكمبيوتر",
+        "en": "Hide on desktop"
+      },
+      "default": false
     }
   ],
   "meta": {

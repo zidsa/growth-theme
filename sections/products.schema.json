@@ -39,6 +39,15 @@
       "default": "carousel"
     },
     {
+      "id": "two_per_row_mobile",
+      "type": "checkbox",
+      "label": {
+        "ar": "عرض منتجين في الصف على الجوال (كاروسيل)",
+        "en": "Two products per row on mobile (carousel)"
+      },
+      "default": false
+    },
+    {
       "id": "title",
       "type": "text",
       "label": {
@@ -70,6 +79,24 @@
         "en": "Display More Button"
       },
       "default": true
+    },
+    {
+      "id": "hide_on_mobile",
+      "type": "checkbox",
+      "label": {
+        "ar": "إخفاء على الجوال",
+        "en": "Hide on mobile"
+      },
+      "default": false
+    },
+    {
+      "id": "hide_on_desktop",
+      "type": "checkbox",
+      "label": {
+        "ar": "إخفاء على الكمبيوتر",
+        "en": "Hide on desktop"
+      },
+      "default": false
     }
   ],
   "meta": {

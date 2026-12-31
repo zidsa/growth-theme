@@ -2,7 +2,7 @@
 
 <section
   section-id="{{ sectionId }}"
-  class="section-video bg-black px-4 py-8 md:px-16 md:py-12"
+  class="section-video bg-black px-4 py-8 md:px-16 md:py-12{% if settings.hide_on_mobile %} max-md:hidden{% endif %}{% if settings.hide_on_desktop %} md:hidden{% endif %}"
 >
   {% if settings.video %}
     <div class="video-wrapper theme-container relative">

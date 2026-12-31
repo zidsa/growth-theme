@@ -30,6 +30,22 @@
             "en": "Hide country"
           },
           "default": false
+        },
+        {
+          "id": "surface_color",
+          "type": "color",
+          "label": {
+            "ar": "لون الخلفية (فارغ: لون الثيم)",
+            "en": "Background color (blank: theme color)"
+          }
+        },
+        {
+          "id": "content_color",
+          "type": "color",
+          "label": {
+            "ar": "لون النص (فارغ: لون الثيم)",
+            "en": "Text color (blank: theme color)"
+          }
         }
       ]
     },
@@ -107,6 +123,15 @@
           "default": 30
         },
         {
+          "id": "closable",
+          "type": "checkbox",
+          "label": {
+            "ar": "إظهار زر الإغلاق (للشريط الثابت فقط)",
+            "en": "Show a close button (still bar only)"
+          },
+          "default": false
+        },
+        {
           "id": "texts",
           "type": "list",
           "label": {
@@ -161,6 +186,22 @@
               "value": "home"
             }
           ]
+        },
+        {
+          "id": "surface_color",
+          "type": "color",
+          "label": {
+            "ar": "لون الخلفية (فارغ: لون الثيم)",
+            "en": "Background color (blank: theme color)"
+          }
+        },
+        {
+          "id": "content_color",
+          "type": "color",
+          "label": {
+            "ar": "لون النص (فارغ: لون الثيم)",
+            "en": "Text color (blank: theme color)"
+          }
         }
       ]
     }
