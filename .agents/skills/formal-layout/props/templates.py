@@ -404,6 +404,19 @@ def prop_layout_gates():
                 )
                 if count(html, "data-announcement-bar") != (1 if want else 0):
                     problems.append(f"announcement {template}/{display}/{page_display!r}")
+
+    for closable in (None, False, True):
+        for marquee in (False, True):
+            ctx = base_ctx()
+            ctx["settings"] = {
+                "announcement_bar_display": True,
+                "announcement_bar_texts": [{"text": "Free shipping"}],
+                "announcement_bar_enable_marquee": marquee,
+                "announcement_bar_closable": closable,
+            }
+            want = 1 if closable and not marquee else 0
+            if count(render("layout.jinja", **ctx), "data-announcement-close") != want:
+                problems.append(f"announcement close button closable={closable}/marquee={marquee}")
     report(
         "layout-gates",
         not problems,
